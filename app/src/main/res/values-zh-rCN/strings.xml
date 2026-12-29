@@ -425,7 +425,6 @@
     <string name="last_start">最近一次启动</string>
     <string name="before">前%1$s次</string>
     <string name="filter">筛选</string>
-    <string name="empty">清空</string>
     <string name="info">信息</string>
     <string name="warnings">警告</string>
     <string name="errors">错误</string>

@@ -425,7 +425,6 @@
     <string name="last_start">直近の起動</string>
     <string name="before">%1$s回前</string>
     <string name="filter">絞り込み</string>
-    <string name="empty">消す</string>
     <string name="info">情報</string>
     <string name="warnings">警告</string>
     <string name="errors">エラー</string>

@@ -467,7 +467,6 @@
     <!-- %1$s: how many starts ago -->
     <string name="before">%1$s before</string>
     <string name="filter">Filter</string>
-    <string name="empty">Empty</string>
     <string name="info">Info</string>
     <string name="warnings">Warnings</string>
     <string name="errors">Errors</string>

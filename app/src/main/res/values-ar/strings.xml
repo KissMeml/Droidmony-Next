@@ -430,7 +430,6 @@
     <!-- %1$s: how many starts ago -->
     <string name="before">قبل %1$s</string>
     <string name="filter">تصفية</string>
-    <string name="empty">فارغ</string>
     <string name="info">معلومات</string>
     <string name="warnings">تحذيرات</string>
     <string name="errors">أخطاء</string>

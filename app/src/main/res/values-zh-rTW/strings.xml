@@ -403,7 +403,6 @@
     <string name="last_start">最近一次啟動</string>
     <string name="before">前 %1$s 次</string>
     <string name="filter">篩選</string>
-    <string name="empty">清空</string>
     <string name="info">資訊</string>
     <string name="warnings">警告</string>
     <string name="errors">錯誤</string>
