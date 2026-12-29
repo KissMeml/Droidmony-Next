@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -77,9 +78,28 @@ private class LogRow(val id: Long, val line: LogLine)
             SelectionContainer { LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { itemsIndexed(bodyLines, key = { i, x -> "$i:${x.hashCode()}" }, contentType = { _, _ -> "line" }) { _, x -> Text(x, style = mono) } } }
         }
         Column(Modifier.fillMaxSize().padding(top = p.calculateTopPadding()).imePadding()) {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) { for (s in sources) Chip(l.t(s.name), s.key == key) { key = s.key; if (s.key == "crash") findOpen = false } }
+            TabRow(
+                tabs = sources.map { l.t(it.name) },
+                selectedTabIndex = sources.indexOfFirst { it.key == key }.coerceAtLeast(0),
+                onTabSelected = { i -> val s = sources[i]; key = s.key; if (s.key == "crash") findOpen = false },
+                modifier = Modifier.padding(horizontal = 16.dp),
+                colors = TabRowDefaults.tabRowColors(backgroundColor = MiuixTheme.colorScheme.secondaryContainer, selectedBackgroundColor = MiuixTheme.colorScheme.surfaceContainer),
+                minWidth = 112.dp,
+                maxWidth = 160.dp,
+            )
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp, 8.dp), null)
-            if (past.isNotEmpty() && key != "crash") Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) { val clock = remember { java.text.SimpleDateFormat("M/d HH:mm", java.util.Locale.ROOT) }; for (i in 0..past.size) Chip(if (i == 0) t(R.string.last_start) else t(R.string.before, i) + " · " + clock.format(past[i - 1]), i == ago) { ago = i } }
+            if (past.isNotEmpty() && key != "crash") {
+                val clock = remember { java.text.SimpleDateFormat("M/d HH:mm", java.util.Locale.ROOT) }
+                TabRow(
+                    tabs = List(past.size + 1) { i -> if (i == 0) t(R.string.last_start) else t(R.string.before, i) + " · " + clock.format(past[i - 1]) },
+                    selectedTabIndex = ago.coerceIn(0, past.size),
+                    onTabSelected = { ago = it },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    colors = TabRowDefaults.tabRowColors(backgroundColor = MiuixTheme.colorScheme.secondaryContainer, selectedBackgroundColor = MiuixTheme.colorScheme.surfaceContainer),
+                    minWidth = 200.dp,
+                    maxWidth = 260.dp,
+                )
+            }
             if (key != "crash") { SearchBar(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 inputField = { InputField(query = find, onQueryChange = { find = it }, onSearch = { findOpen = false }, expanded = findOpen, onExpandedChange = { findOpen = it }, label = t(R.string.filter)) },
@@ -87,7 +107,7 @@ private class LogRow(val id: Long, val line: LogLine)
                 onExpandedChange = { findOpen = it },
             ) {}
                 Box(Modifier.fillMaxWidth().padding(16.dp, 8.dp)) { Choice(listOf(Level.DEBUG to t(R.string.all), Level.INFO to t(R.string.info), Level.WARN to t(R.string.warnings), Level.ERROR to t(R.string.errors)), least) { least = it } } }
-            Surface(Modifier.weight(1f).fillMaxWidth(), shape = Shape.extraLarge.copy(bottomStart = androidx.compose.foundation.shape.CornerSize(0), bottomEnd = androidx.compose.foundation.shape.CornerSize(0)), color = MiuixTheme.colorScheme.surfaceContainer, contentColor = MiuixTheme.colorScheme.onSurfaceContainer) { val pad = PaddingValues(12.dp, 12.dp, 12.dp, p.calculateBottomPadding() + 12.dp)
+            Surface(Modifier.weight(1f).fillMaxWidth(), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MiuixTheme.colorScheme.surfaceContainer, contentColor = MiuixTheme.colorScheme.onSurfaceContainer) { val pad = PaddingValues(12.dp, 12.dp, 12.dp, p.calculateBottomPadding() + 12.dp)
                 if (key == "crash") { if (crashes.isEmpty()) Nothing(R.drawable.ic_bug_report, t(R.string.no_crash_reports), "") else LazyColumn(contentPadding = pad) { items(count = crashes.size, key = { crashes[it].name }, contentType = { "crash" }) { i -> val f = crashes[i]; Segment(first = i == 0, last = i == crashes.size - 1) { BasicComponent(title = f.name, summary = java.text.DateFormat.getDateTimeInstance().format(f.lastModified()) + " · " + Meter.size(f.length()), startAction = { Sign(R.drawable.ic_bug_report, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, onClick = { crashSession += 1; crashClosing = -1; crash = f; crashShow = true }) } } } }
                 else if (shown.isEmpty()) Nothing(R.drawable.ic_description, t(R.string.the_log_is_empty), if (key == "hilog" && (!up || ago > 0)) t(R.string.harmonyos_log_is_kept_when) else "")
                 else SelectionContainer { LazyColumn(state = list, contentPadding = pad) { items(count = shown.size, key = { shown[it].id }, contentType = { "log" }) { i -> Line(shown[i].line) } } } }
