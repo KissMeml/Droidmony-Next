@@ -1,17 +1,17 @@
 package moe.n4tsu.ash.ui
 
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.*
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.n4tsu.ash.*
 import moe.n4tsu.ash.R
@@ -31,11 +31,11 @@ class Power(private val l: Live, private val scope: CoroutineScope) { var ask by
 @Composable fun ContainersPage(open: (String) -> Unit) {
     val l = LocalLive.current; val power = rememberPower(); val state = rememberLazyGridState(); val n = l.devices.count { l.on(it.id) }; val jobs = Installer.jobs.filter { !it.done }
     Page(t(R.string.containers), null, if (l.devices.isEmpty()) null else if (n > 0) t(R.string.of_running, n, l.devices.size) else LocalLive.current.say.count(R.plurals.containers_containers, l.devices.size), large = true,
-        fab = { if (l.devices.isNotEmpty() || jobs.isNotEmpty()) BigFab(t(R.string.create), R.drawable.ic_add) { open("new") } }) { p ->
+        fab = { if (l.devices.isNotEmpty() || jobs.isNotEmpty()) FloatingActionButton({ open("new") }) { Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Add), contentDescription = t(R.string.create), tint = MiuixTheme.colorScheme.onPrimary) } }) { p ->
         LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize(), state, PaddingValues(16.dp, p.calculateTopPadding() + 8.dp, 16.dp, p.calculateBottomPadding() + 112.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(jobs, { "job${it.number}" }, { GridItemSpan(maxLineSpan) }) { j -> JobCard(j, Modifier.animateItem()) { open("job/${j.number}") } }
-            if (l.known && l.devices.isEmpty() && jobs.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Nothing(R.drawable.ic_phone_android, t(R.string.no_container_yet), t(R.string.one_container_is_one_harmonyos)) { PrimaryButton({ open("new") }, Modifier.padding(top = 12.dp).heightIn(min = H)) { Sign(R.drawable.ic_add); Spacer(Modifier.width(8.dp)); Text(t(R.string.create_the_first_one)) } } }
-            items(l.devices, { it.id }) { DeviceCard(it, power, Modifier.animateItem()) { open("device/${it.id}") } }
+            items(jobs, key = { "job${it.number}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "job" }) { j -> JobCard(j, Modifier.animateItem()) { open("job/${j.number}") } }
+            if (l.known && l.devices.isEmpty() && jobs.isEmpty()) item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") { Nothing(R.drawable.ic_phone_android, t(R.string.no_container_yet), t(R.string.one_container_is_one_harmonyos)) { PrimaryButton({ open("new") }, Modifier.padding(top = 12.dp).heightIn(min = H)) { Sign(R.drawable.ic_add); Spacer(Modifier.width(8.dp)); Text(t(R.string.create_the_first_one)) } } }
+            items(l.devices, key = { it.id }, contentType = { "device" }) { DeviceCard(it, power, Modifier.animateItem()) { open("device/${it.id}") } }
         }
     }
 }

@@ -9,12 +9,10 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -74,7 +72,7 @@ fun askWifi(h: Home?) = h?.ask(Manifest.permission.ACCESS_FINE_LOCATION, Manifes
 @Composable private fun State(good: Boolean) = Sign(if (good) R.drawable.ic_check_circle else R.drawable.ic_warning, null, tint = if (good) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.error)
 private fun Rows.line(icon: Int, title: String, below: String, end: (@Composable () -> Unit)? = null) = row { BasicComponent(title = title, summary = below, startAction = { Sign(icon, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, endActions = end?.let { { it() } }) }
 /** How one of the limits stands, large. */
-@Composable fun Standing(good: Boolean, yes: String, no: String, below: String, icon: Int = R.drawable.ic_lock) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = if (good) MiuixTheme.colorScheme.primaryContainer else MiuixTheme.colorScheme.surfaceContainer, contentColor = if (good) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurfaceContainer) { Box(Modifier.padding(24.dp)) { Head(if (good) yes else no, below, { Art(if (good) R.drawable.ic_check_circle else icon, 56.dp, good) }) } }
+@Composable fun Standing(good: Boolean, yes: String, no: String, below: String, icon: Int = R.drawable.ic_lock) = Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (good) MiuixTheme.colorScheme.primaryContainer else MiuixTheme.colorScheme.surfaceContainer, contentColor = if (good) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurfaceContainer) { Box(Modifier.padding(24.dp)) { Head(if (good) yes else no, below, { Art(if (good) R.drawable.ic_check_circle else icon, 56.dp, good) }) } }
 
 fun Rows.maker(l: Live, go: () -> Unit) = if (Limits.samsung) tap(R.drawable.ic_bolt, l.t(R.string.never_auto_sleeping_apps), l.t(R.string.add_droidmony_to_the_list), onClick = go) else tap(R.drawable.ic_bolt, l.t(R.string.background_autostart), l.t(R.string.switch_it_on_for_droidmony), onClick = go)
 
