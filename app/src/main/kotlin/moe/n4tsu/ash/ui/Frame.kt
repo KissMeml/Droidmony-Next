@@ -1,9 +1,11 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
@@ -22,8 +24,8 @@ private fun DrawScope.picture(p: ImageBitmap, at: RoundRect, dull: Float) = clip
 }
 
 /** The device takes its shape from the picture: any ratio gives a body that fits it, about equally large to the eye, and when the picture changes its shape the device follows. With `live` HarmonyOS itself draws in it (its screen has that size); `grey`: it sleeps or is off. */
-@Composable fun DeviceFrame(p: ImageBitmap?, laptop: Boolean, grey: Boolean = false, live: IntSize? = null) { val w = live?.width ?: p!!.width; val h = live?.height ?: p!!.height; val ratio by animateFloatAsState(w.toFloat() / h, MaterialTheme.motionScheme.slowSpatialSpec(), label = "shape")
-    val dull by animateFloatAsState(if (grey) 1f else 0f, MaterialTheme.motionScheme.slowEffectsSpec(), label = "grey"); var drawn by remember { mutableStateOf(false) }; if (live == null) drawn = false
+@Composable fun DeviceFrame(p: ImageBitmap?, laptop: Boolean, grey: Boolean = false, live: IntSize? = null) { val w = live?.width ?: p!!.width; val h = live?.height ?: p!!.height; val ratio by animateFloatAsState(w.toFloat() / h, Motion.slowSpatialSpec(), label = "shape")
+    val dull by animateFloatAsState(if (grey) 1f else 0f, Motion.slowEffectsSpec(), label = "grey"); var drawn by remember { mutableStateOf(false) }; if (live == null) drawn = false
     val inside = Inside(if (drawn) null else p, dull, drawn, live?.let { z -> { m -> Mirrored(z, m) { drawn = it } } })
     if (laptop && w > h) LaptopFrame(inside, ratio.coerceIn(1f, 3f)) else HandFrame(inside, ratio.coerceIn(.35f, 2.9f)) }
 /** What is on the screen: a picture, or a hole behind which HarmonyOS draws. */

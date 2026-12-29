@@ -7,13 +7,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.*
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import moe.n4tsu.ash.ui.*
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Layers
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.*
 import droidmony.Settings
 import kotlinx.coroutines.*
 
@@ -23,7 +28,7 @@ class Home : ComponentActivity() {
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved); enableEdgeToEdge(); live = live(this); Installer.ready(this); Installer.tidy(this); page(intent)
         if (saved == null) lifecycleStart()
-        setContent { Theme { CompositionLocalProvider(LocalLive provides live) { androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Pages() } } } }
+        setContent { Theme { CompositionLocalProvider(LocalLive provides live) { Surface(Modifier.fillMaxSize(), color = MiuixTheme.colorScheme.surface) { Pages() } } } }
     }
     override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); page(i) }
     /** From the notification: to the work that goes on. */
@@ -49,7 +54,7 @@ class Home : ComponentActivity() {
         BackHandler(stack.size == 1 && tab == 1 && stack[0] == "") { tab = 0 }
         var pulled by remember { mutableFloatStateOf(0f) }
         PredictiveBackHandler(stack.size > 1) { p -> try { p.collect { pulled = it.progress }; back() } finally { pulled = 0f } }
-        val m = MaterialTheme.motionScheme; val space = m.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>(); val fade = m.defaultEffectsSpec<Float>()
+        val m = Motion; val space = m.defaultSpatialSpec<IntOffset>(); val fade = m.defaultEffectsSpec<Float>()
         AnimatedContent(stack.toList(), transitionSpec = { val s = if (targetState.size >= initialState.size) 1 else -1; (slideInHorizontally(space) { s * it / 4 } + fadeIn(fade)) togetherWith (slideOutHorizontally(space) { -s * it / 4 } + fadeOut(fade)) }, contentKey = { it.last() }, label = "page") { st ->
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.graphicsLayerPulled { pulled }) { hold.SaveableStateProvider(st.last()) { val w = st.last().split('/'); val id = w.getOrElse(1) { "" }
                 val d = live.device(id)
@@ -62,10 +67,16 @@ class Home : ComponentActivity() {
         }
     }
 
-    @Composable private fun Tabs(tab: Int, set: (Int) -> Unit, open: (String) -> Unit) = androidx.compose.foundation.layout.Column {
-        val hold = rememberSaveableStateHolder(); val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(); val below = androidx.compose.foundation.layout.WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)
-        AnimatedContent(tab, androidx.compose.ui.Modifier.weight(1f).consumeWindowInsets(below), transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }, label = "tab") { k -> hold.SaveableStateProvider(k) { if (k == 0) ContainersPage(open) else SettingsPage(open) } }
-        ShortNavigationBar { for ((k, i, n) in listOf(Triple(0, R.drawable.ic_layers, t(R.string.containers)), Triple(1, R.drawable.ic_settings, t(R.string.settings)))) ShortNavigationBarItem(tab == k, { set(k) }, { Sign(i) }, { androidx.compose.material3.Text(n) }) }
+    @Composable private fun Tabs(tab: Int, set: (Int) -> Unit, open: (String) -> Unit) {
+        val hold = rememberSaveableStateHolder(); val fade = Motion.defaultEffectsSpec<Float>()
+        val containers = remember { MiuixIcons.Symbol.Layers.toImageVector() }; val settings = remember { MiuixIcons.Symbol.Settings.toImageVector() }
+        Scaffold(Modifier.fillMaxSize(), containerColor = MiuixTheme.colorScheme.surface, contentWindowInsets = WindowInsets(0), bottomBar = {
+            Box(Modifier.fillMaxWidth()) { FloatingNavigationBar {
+                FloatingNavigationBarItem(tab == 0, { set(0) }, containers, t(R.string.containers))
+                FloatingNavigationBarItem(tab == 1, { set(1) }, settings, t(R.string.settings)) } }
+        }) { pad ->
+            AnimatedContent(tab, Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }, label = "tab") { k -> hold.SaveableStateProvider(k) { if (k == 0) ContainersPage(open) else SettingsPage(open) } }
+        }
     }
 
     /** What HarmonyOS needs Android's leave for, asked for by the page where it is switched on. */

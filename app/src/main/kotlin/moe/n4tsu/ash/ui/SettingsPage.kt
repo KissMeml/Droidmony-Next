@@ -1,8 +1,10 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
@@ -18,7 +20,7 @@ import kotlinx.coroutines.*
     val sizes by produceState(emptyMap<String, Long>(), l.devices.map { it.id }) { val m = LinkedHashMap<String, Long>(); for (d in l.devices) { m[d.id] = withContext(Dispatchers.IO) { Installer.size(c, Store.folder(c, d.id)) }; value = LinkedHashMap(m) } }
     val own = remember { Limits.maker(c) }; val yes = allowed(true); val no = allowed(false)
     Page(t(R.string.settings), null, large = true) { p -> Column(p) {
-        Surface(Modifier.fillMaxWidth(), RoundedCornerShape(36.dp), MaterialTheme.colorScheme.primaryContainer) { Box(Modifier.padding(24.dp)) { Head("Droidmony", t(R.string.version_settings, v), { Logo(64.dp) }) } }
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MiuixTheme.colorScheme.primaryContainer, contentColor = MiuixTheme.colorScheme.onPrimaryContainer) { Box(Modifier.padding(24.dp)) { Head("Droidmony", t(R.string.version_settings, v), { Logo(64.dp) }) } }
         val scope = rememberCoroutineScope(); val new = l.updates.firstOrNull(); Group(t(R.string.update_droidmony)) {
             tap(R.drawable.ic_download, if (new != null) l.t(R.string.droidmony_is_available, new.version) else l.t(R.string.check_for_updates), if (new != null) l.t(R.string.see_what_is_new) else when (l.asked) { Live.Asked.NOT -> null; Live.Asked.BUSY -> l.t(R.string.asking_github); Live.Asked.DONE -> l.t(R.string.this_is_the_newest_version); Live.Asked.FAILED -> l.t(R.string.github_could_not_be_reached) }, enabled = l.asked != Live.Asked.BUSY, end = if (l.asked == Live.Asked.BUSY) ({ Busy() }) else null) { if (new != null) l.news = true else scope.launch { l.check(true) } }
             switch(R.drawable.ic_refresh, l.t(R.string.check_when_the_app_starts), null, s.on(Settings.CHECK)) { Store.app(c, Settings.CHECK, if (it) "1" else "0"); s = Store.app(c) } }

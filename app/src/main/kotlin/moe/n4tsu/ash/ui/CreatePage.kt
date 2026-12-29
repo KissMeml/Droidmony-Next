@@ -1,5 +1,8 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -10,7 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
@@ -55,48 +57,48 @@ import kotlinx.coroutines.*
                 "net" -> Question(R.drawable.ic_download, t(R.string.which_harmonyos), t(R.string.a_phones_fits_this_screen)) {
                     Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) { for (o in Firmware.offers) OfferCard(o, o.id == offer, Modifier.weight(1f).fillMaxHeight()) { offer = o.id } }
                     Group { pick(R.drawable.ic_lan, l.t(R.string.another_address), l.t(R.string.a_full_package_on_a), net == null) { offer = "" } }
-                    if (net == null) { val bad = url.isNotEmpty() && !NetSource.good(url); OutlinedTextField(url, { url = it.trim() }, Modifier.fillMaxWidth(), label = { Text("URL") }, placeholder = { Text("https://…/update_full_base.zip") }, isError = bad, supportingText = if (bad) { { Text(t(R.string.only_addresses_of_huaweis_servers)) } } else null, shape = MaterialTheme.shapes.large, maxLines = 4) } }
+                    if (net == null) { val bad = url.isNotEmpty() && !NetSource.good(url); Field(value = url, onChange = { url = it.trim() }, modifier = Modifier.fillMaxWidth(), label = "https://…/update_full_base.zip", error = if (bad) t(R.string.only_addresses_of_huaweis_servers) else null, singleLine = false) } }
                 "file" -> Question(R.drawable.ic_upload_file, t(R.string.choose_the_zip), t(R.string.the_full_package_update_full)) { val f = file
-                    Card({ if (!reading) choose.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(36.dp), colors = if (f != null) CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer) else CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceBright)) { Box(Modifier.padding(24.dp)) { Head(if (reading) t(R.string.reading) else if (f != null) hint0(f.pack!!) else t(R.string.tap_to_choose), if (f != null) "${f.pack!!.offer?.version ?: f.pack.version} · ${Meter.size(f.pack.packed)}\n${f.name}" else "", { if (reading) Busy(64.dp) else if (f != null) Face(pc, true) else Art(R.drawable.ic_folder, 64.dp) }) } }
+                    Card(onClick = { if (!reading) choose.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, insideMargin = PaddingValues(24.dp), colors = if (f != null) CardDefaults.defaultColors(MiuixTheme.colorScheme.primaryContainer, MiuixTheme.colorScheme.onPrimaryContainer) else CardDefaults.defaultColors(MiuixTheme.colorScheme.surfaceContainer, MiuixTheme.colorScheme.onSurfaceContainer)) { Head(if (reading) t(R.string.reading) else if (f != null) hint0(f.pack!!) else t(R.string.tap_to_choose), if (f != null) "${f.pack!!.offer?.version ?: f.pack.version} · ${Meter.size(f.pack.packed)}\n${f.name}" else "", { if (reading) Busy(64.dp) else if (f != null) Face(pc, true) else Art(R.drawable.ic_folder, 64.dp) }) }
                     wrong?.let { Notice(R.drawable.ic_error, it, true) } }
                 "source" -> Question(R.drawable.ic_layers, t(R.string.which_container), t(R.string.the_new_one_uses_its)) { Group { for (d in l.devices) { pick(if (d.pc) R.drawable.ic_laptop_mac else R.drawable.ic_phone_android, d.name, ("HarmonyOS " + d.conf[Fleet.VERSION]).trim(), d.id == src) { src = d.id } } } }
                 "contents" -> Question(R.drawable.ic_content_copy, t(R.string.what_to_copy), t(R.string.from, source?.name)) { Group { pick(R.drawable.ic_add, l.t(R.string.system_only), l.t(R.string.starts_with_the_setup_guide), !data) { data = false }; pick(R.drawable.ic_content_copy, l.t(R.string.with_apps_and_data), l.t(R.string.as_it_is_now_with), data) { data = true } }
                     if (data && l.on(src)) Notice(R.drawable.ic_warning, t(R.string.switch_off_first, source?.name), true) }
-                "name" -> Question(if (pc) R.drawable.ic_laptop_mac else R.drawable.ic_phone_android, t(R.string.what_is_it_called), t(R.string.can_be_changed_at_any)) { OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), placeholder = { Text(hint, style = MaterialTheme.typography.titleLarge) }, textStyle = MaterialTheme.typography.titleLarge, singleLine = true, shape = MaterialTheme.shapes.large, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Next), keyboardActions = androidx.compose.foundation.text.KeyboardActions { forward() }) }
+                "name" -> Question(if (pc) R.drawable.ic_laptop_mac else R.drawable.ic_phone_android, t(R.string.what_is_it_called), t(R.string.can_be_changed_at_any)) { Field(value = name, onChange = { name = it.take(40) }, modifier = Modifier.fillMaxWidth(), label = hint, textStyle = Type.titleLarge, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Next), onDone = { forward() }) }
                 else -> Question(R.drawable.ic_check_circle, t(R.string.create_it_like_this), if (way == "net") t(R.string.the_download_goes_on_with) else t(R.string.a_moment_and_it_is)) {
                     Group { info(R.drawable.ic_sell, l.t(R.string.name), name.trim().ifEmpty { hint }); info(R.drawable.ic_layers, l.t(R.string.system), when (way) { "net" -> net?.let { "${it.name}\n${it.version}" } ?: l.t(R.string.from_an_address); "file" -> file?.pack?.let { hint0(it) + "\n" + (it.offer?.version ?: it.version) } ?: ""; else -> source?.name ?: "" }); if (way == "net") info(R.drawable.ic_download, l.t(R.string.download), net?.let { Meter.size(it.size) } ?: "—"); if (way == "share") info(R.drawable.ic_content_copy, l.t(R.string.copied), if (data) l.t(R.string.with_apps_and_data) else l.t(R.string.system_only)) }
                     if (room != null) Room(room, l.free, enough) }
             } }
 }
 private fun hint0(p: Pack) = p.offer?.name ?: p.model.substringBefore(';').ifEmpty { "HarmonyOS" }
-@Composable fun Notice(icon: Int, text: String, bad: Boolean = false) = Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.large, if (bad) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Sign(icon); Text(text, style = MaterialTheme.typography.bodyMedium) } }
+@Composable fun Notice(icon: Int, text: String, bad: Boolean = false) = Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (bad) MiuixTheme.colorScheme.errorContainer else MiuixTheme.colorScheme.secondaryContainer, contentColor = if (bad) MiuixTheme.colorScheme.onErrorContainer else MiuixTheme.colorScheme.onSurface) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Sign(icon); Text(text, style = Type.bodyMedium) } }
 
-@Composable private fun OfferCard(o: Offer, on: Boolean, modifier: Modifier, pick: () -> Unit) { val m = MaterialTheme.motionScheme; val s = MaterialTheme.colorScheme
-    val back by animateColorAsState(if (on) s.primaryContainer else s.surfaceBright, m.defaultEffectsSpec(), label = "offer"); val round by androidx.compose.animation.core.animateDpAsState(if (on) 40.dp else 24.dp, m.fastSpatialSpec(), label = "offer")
-    Card(pick, modifier, shape = RoundedCornerShape(round.coerceAtLeast(0.dp)), colors = CardDefaults.cardColors(back, if (on) s.onPrimaryContainer else s.onSurface)) { Column(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp)) {
+@Composable private fun OfferCard(o: Offer, on: Boolean, modifier: Modifier, pick: () -> Unit) { val m = Motion; val s = MiuixTheme.colorScheme
+    val back by animateColorAsState(if (on) s.primaryContainer else s.surfaceContainer, m.defaultEffectsSpec(), label = "offer")
+    Card(onClick = pick, modifier = modifier, cornerRadius = 16.dp, insideMargin = PaddingValues(20.dp), colors = CardDefaults.defaultColors(color = back, contentColor = if (on) s.onPrimaryContainer else s.onSurfaceContainer)) { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Face(o.kind == "pc", on, 64.dp); RadioButton(on, null) }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(o.name, style = MaterialTheme.typography.titleLargeEmphasized); Text(o.version, style = MaterialTheme.typography.bodyMedium); Text(Meter.size(o.size), style = MaterialTheme.typography.bodyMedium) } } } }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(o.name, style = Type.titleLargeEmphasized); Text(o.version, style = Type.bodyMedium); Text(Meter.size(o.size), style = Type.bodyMedium) } } } }
 
 /** Free space, and what of it goes. */
-@Composable private fun Room(room: Pair<Long, Long>, free: Long, enough: Boolean) = Surface(Modifier.fillMaxWidth(), RoundedCornerShape(28.dp), if (enough) MaterialTheme.colorScheme.surfaceBright else MaterialTheme.colorScheme.errorContainer) { Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) { Sign(R.drawable.ic_storage); Spacer(Modifier.width(12.dp)); Text(if (enough) t(R.string.space) else t(R.string.not_enough_space), Modifier.weight(1f), style = MaterialTheme.typography.titleMediumEmphasized); Text(t(R.string.free, Meter.size(free)), style = MaterialTheme.typography.bodyMedium) }
-    LinearProgressIndicator({ if (free <= 0) 0f else (room.first.toFloat() / free).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(8.dp), if (enough) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-    Text(t(R.string.while_it_is_made_about, Meter.size(room.first), Meter.size(room.second)), style = MaterialTheme.typography.bodyMedium) } }
+@Composable private fun Room(room: Pair<Long, Long>, free: Long, enough: Boolean) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = if (enough) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.errorContainer, contentColor = if (enough) MiuixTheme.colorScheme.onSurfaceContainer else MiuixTheme.colorScheme.onErrorContainer) { Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) { Sign(R.drawable.ic_storage); Spacer(Modifier.width(12.dp)); Text(if (enough) t(R.string.space) else t(R.string.not_enough_space), Modifier.weight(1f), style = Type.titleMediumEmphasized); Text(t(R.string.free, Meter.size(free)), style = Type.bodyMedium) }
+    LinearProgressIndicator(progress = { if (free <= 0) 0f else (room.first.toFloat() / free).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = if (enough) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.error), height = 8.dp)
+    Text(t(R.string.while_it_is_made_about, Meter.size(room.first), Meter.size(room.second)), style = Type.bodyMedium) } }
 
 /** A container on its way: how far, how fast, which step. */
-@Composable fun JobPage(j: Job, back: () -> Unit, open: (String) -> Unit) { val l = LocalLive.current; val power = rememberPower(); var stop by remember { mutableStateOf(false) }; val s = MaterialTheme.colorScheme; val bad = j.error != null; val h = ButtonDefaults.MediumContainerHeight; val scope = rememberCoroutineScope()
+@Composable fun JobPage(j: Job, back: () -> Unit, open: (String) -> Unit) { val l = LocalLive.current; val power = rememberPower(); var stop by remember { mutableStateOf(false) }; val s = MiuixTheme.colorScheme; val bad = j.error != null; val h = H; val scope = rememberCoroutineScope()
     if (stop) Sure(t(R.string.stop), t(R.string.what_has_been_made_so), t(R.string.stop_create), true, { stop = false }) { j.stop = true }
     LaunchedEffect(j.done) { if (j.done) l.look() }
     Page(j.title, back, if (j.big) t(R.string.creating_the_container) else null) { p -> Column(p) {
         val fore = if (bad) s.onErrorContainer else s.onPrimaryContainer
-        Surface(Modifier.fillMaxWidth(), RoundedCornerShape(36.dp), if (bad) s.errorContainer else s.primaryContainer) { Column(Modifier.padding(24.dp).fillMaxWidth(), Arrangement.spacedBy(20.dp)) {
-            if (j.running) Row(verticalAlignment = Alignment.CenterVertically) { Ring(j.whole, 112.dp); Spacer(Modifier.width(24.dp)); Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) { Text(if (j.waiting) t(R.string.waiting_for_the_network) else jobLeft(j) ?: jobLine(j), style = MaterialTheme.typography.headlineSmallEmphasized); if (j.speed > 0) Text("${Meter.size(j.speed)}/s", style = MaterialTheme.typography.bodyLarge) } }
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = if (bad) s.errorContainer else s.primaryContainer, contentColor = fore) { Column(Modifier.padding(24.dp).fillMaxWidth(), Arrangement.spacedBy(20.dp)) {
+            if (j.running) Row(verticalAlignment = Alignment.CenterVertically) { Ring(j.whole, 112.dp); Spacer(Modifier.width(24.dp)); Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) { Text(if (j.waiting) t(R.string.waiting_for_the_network) else jobLeft(j) ?: jobLine(j), style = Type.headlineSmallEmphasized); if (j.speed > 0) Text("${Meter.size(j.speed)}/s", style = Type.bodyLarge) } }
             else Head(if (j.done) t(R.string.ready) else if (j.error == "stopped") t(R.string.stopped) else t(R.string.could_not_be_created), if (j.error == "stopped") "" else j.error ?: t(R.string.can_be_started_now), { if (bad) Sign(R.drawable.ic_error, modifier = Modifier.size(48.dp)) else Face(j.pc, true) })
             if (j.running) StepList(j.steps, j.step) { if (it == j.step) j.detail.ifEmpty { null } else null }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { val d = j.device?.let { l.device(it) }
-                if (j.running) FilledTonalButton({ stop = true }, modifier = Modifier.weight(1f).heightIn(h), enabled = !j.stop, shapes = ButtonDefaults.shapesFor(h)) { Sign(R.drawable.ic_close); Spacer(Modifier.width(8.dp)); Text(if (j.stop) t(R.string.stopping) else t(R.string.stop_2)) }
-                else if (j.done && d != null) { Button({ power.start(d.id) }, modifier = Modifier.weight(1f).heightIn(h), shapes = ButtonDefaults.shapesFor(h)) { Sign(R.drawable.ic_play_arrow); Spacer(Modifier.width(8.dp)); Text(t(R.string.start)) }; FilledTonalButton({ open("device/${d.id}") }, modifier = Modifier.heightIn(h), shapes = ButtonDefaults.shapesFor(h)) { Text(t(R.string.open)) } }
-                else { j.again?.takeIf { bad }?.let { a -> Button({ Installer.jobs.remove(j); val n = a(); open("job/${n.number}") }, modifier = Modifier.weight(1f).heightIn(h), shapes = ButtonDefaults.shapesFor(h)) { Sign(R.drawable.ic_refresh); Spacer(Modifier.width(8.dp)); Text(t(R.string.try_again)) } }; FilledTonalButton({ Installer.jobs.remove(j); back() }, modifier = Modifier.heightIn(h), shapes = ButtonDefaults.shapesFor(h)) { Text(t(R.string.close)) } } }
+                if (j.running) Button({ stop = true }, Modifier.weight(1f).heightIn(min = h), !j.stop) { Sign(R.drawable.ic_close); Spacer(Modifier.width(8.dp)); Text(if (j.stop) t(R.string.stopping) else t(R.string.stop_2)) }
+                else if (j.done && d != null) { PrimaryButton({ power.start(d.id) }, Modifier.weight(1f).heightIn(min = h)) { Sign(R.drawable.ic_play_arrow); Spacer(Modifier.width(8.dp)); Text(t(R.string.start)) }; Button({ open("device/${d.id}") }, Modifier.heightIn(min = h)) { Text(t(R.string.open)) } }
+                else { j.again?.takeIf { bad }?.let { a -> PrimaryButton({ Installer.jobs.remove(j); val n = a(); open("job/${n.number}") }, Modifier.weight(1f).heightIn(min = h)) { Sign(R.drawable.ic_refresh); Spacer(Modifier.width(8.dp)); Text(t(R.string.try_again)) } }; Button({ Installer.jobs.remove(j); back() }, Modifier.heightIn(min = h)) { Text(t(R.string.close)) } } }
         } }
         if (j.running && j.big) Notice(R.drawable.ic_info, t(R.string.goes_on_with_the_screen))
         if (j.log.isNotEmpty()) Group(t(R.string.log)) { for (x in j.log.takeLast(20)) info(null, x, "") }

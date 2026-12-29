@@ -1,7 +1,9 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
@@ -27,5 +29,5 @@ import java.util.Date
             val from = s[Record.FROM].let { l.device(it)?.name ?: it }; info(R.drawable.ic_layers, t(R.string.made_by), when (s[Record.WAY]) { "net" -> l.t(R.string.download); "file" -> l.t(R.string.package_file); "shared" -> l.t(R.string.system_of, from); "copy" -> l.t(R.string.copy_of_about, from); else -> unknown })
             info(R.drawable.ic_phone_android, t(R.string.android_at_that_time), or(Record.ANDROID)); info(R.drawable.ic_memory, t(R.string.its_kernel), or(Record.KERNEL)) }
         Group(t(R.string.firmware)) { info(R.drawable.ic_sell, t(R.string.model_about), s[Record.MODEL].ifEmpty { d.conf[Fleet.MODEL] }.ifEmpty { unknown }); info(R.drawable.ic_badge, t(R.string.model_numbers), s[Record.CODES].replace(";", ", ").ifEmpty { unknown }); info(R.drawable.ic_info, "HarmonyOS", s[Record.VERSION].ifEmpty { version }.ifEmpty { unknown }); info(R.drawable.ic_description, t(R.string.package_it), or(Record.PACKAGE)) }
-        val e = Record.events(s).withIndex().reversed(); Group(t(R.string.upgrades), if (e.isEmpty()) t(R.string.there_has_been_no_upgrade) else null) { for ((i, x) in e) tap(R.drawable.ic_refresh, (if (x.from.isEmpty()) "" else x.from + " → ") + x.to, day("${x.at}"), end = { Sign(R.drawable.ic_expand_more, null, Modifier.turned(), MaterialTheme.colorScheme.onSurfaceVariant) }) { open(i + 1) } }
+        val e = Record.events(s).withIndex().reversed(); Group(t(R.string.upgrades), if (e.isEmpty()) t(R.string.there_has_been_no_upgrade) else null) { for ((i, x) in e) tap(R.drawable.ic_refresh, (if (x.from.isEmpty()) "" else x.from + " → ") + x.to, day("${x.at}"), end = { Sign(R.drawable.ic_expand_more, null, Modifier.turned(), MiuixTheme.colorScheme.onSurfaceVariantSummary) }) { open(i + 1) } }
     } } }

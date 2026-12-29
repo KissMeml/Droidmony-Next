@@ -1,9 +1,11 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import android.content.Context
 import android.net.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
@@ -26,13 +28,13 @@ private class Result(val name: String, val value: String?, val ok: Boolean)
         val note = t(R.string.these_change_what_harmonyos_displays)
         Group(t(R.string.connection_net), note) { choice(R.drawable.ic_lan, t(R.string.show_as), (if (d.pc) Link.modes - "mobile" else Link.modes).map { it to if (it == "auto") l.t(R.string.auto) else modeName(it) }, d.conf[Settings.NET]) { l.set(d.id, Settings.NET, it) }
             edit(R.drawable.ic_wifi, t(R.string.wi_fi_name), d.conf[Settings.WIFI], l.t(R.string.as_androids), check = { if (Link.fits(it, true)) null else l.t(R.string.n_32_bytes_at_most) }) { l.set(d.id, Settings.WIFI, it) } }
-        Text(t(R.string.a_new_wi_fi_name), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t(R.string.a_new_wi_fi_name), Modifier.padding(horizontal = 8.dp), style = Type.bodySmall, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         if (!d.pc) for (k in 0..1) Group("SIM ${k + 1}") {
             edit(R.drawable.ic_sell, t(R.string.network_name), d.conf["sim.$k.name"], l.t(R.string.as_androids), check = { if (Link.fits(it, false)) null else l.t(R.string.too_long) }) { l.set(d.id, "sim.$k.name", it) }
             choice(R.drawable.ic_network_check, t(R.string.kind), listOf("" to l.t(R.string.auto)) + Link.kinds.map { it.first to it.second.substringBefore(" (") }, d.conf["sim.$k.type"]) { l.set(d.id, "sim.$k.type", it) }
             choice(R.drawable.ic_signal_cellular_alt, t(R.string.signal), listOf("" to l.t(R.string.auto)) + (0..5).map { "$it" to "$it" }, d.conf["sim.$k.level"]) { l.set(d.id, "sim.$k.level", it) } }
         val changed = d.conf.keys.filter { it.startsWith("net.") || it.startsWith("sim.") }
-        if (changed.isNotEmpty()) FilledTonalButton({ changed.forEach { l.set(d.id, it, "") }; if (Settings.NET in changed) l.set(d.id, Settings.NET, "auto") }, shapes = ButtonDefaults.shapes()) { Sign(R.drawable.ic_restart_alt); Spacer(Modifier.width(8.dp)); Text(t(R.string.back_to_androids_values)) }
+        if (changed.isNotEmpty()) Button({ changed.forEach { l.set(d.id, it, "") }; if (Settings.NET in changed) l.set(d.id, Settings.NET, "auto") }) { Sign(R.drawable.ic_restart_alt); Spacer(Modifier.width(8.dp)); Text(t(R.string.back_to_androids_values)) }
         Tests(d)
     } } }
 
@@ -45,15 +47,15 @@ private fun told(c: Context, id: String): Map<String, String> { val m = HashMap<
 
 @Composable private fun Tests(d: Device) { val l = LocalLive.current; val c = LocalContext.current; val scope = rememberCoroutineScope(); val out = remember { mutableStateListOf<Result>() }; var now by remember { mutableStateOf<String?>(null) }; var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }; val inside = l.answers(d.id)
     Group(t(R.string.test), t(R.string.the_speed_test_loads_about)) {
-        for (r in out) row { s -> SegmentedListItem(s, colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright), leadingContent = { Sign(if (r.ok) R.drawable.ic_check_circle else R.drawable.ic_error, tint = if (r.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error) }, trailingContent = { Text(r.value ?: "", style = MaterialTheme.typography.bodyMediumEmphasized) }) { Text(r.name) } }
-        now?.let { x -> row { s -> SegmentedListItem(s, colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright), leadingContent = { Busy(28.dp, LocalContentColor.current) }) { Text(x) } } }
-        row { s -> SegmentedListItem(s, colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright)) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (r in out) row { BasicComponent(title = r.name, startAction = { Sign(if (r.ok) R.drawable.ic_check_circle else R.drawable.ic_error, tint = if (r.ok) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.error) }, endActions = { Text(r.value ?: "", style = Type.bodyMediumEmphasized, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) }) }
+        now?.let { x -> row { BasicComponent(title = x, startAction = { Busy(28.dp, LocalContentColor.current) }) } }
+        row { BasicComponent { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             fun go(work: suspend () -> Unit) { job?.cancel(); out.clear(); job = scope.launch { try { work() } finally { now = null } } }
             suspend fun step(name: String, f: () -> String) { now = name; val r = withContext(Dispatchers.IO) { try { Result(name, f(), true) } catch (e: Exception) { Result(name, (e.message ?: "$e").take(60), false) } }; out += r }
             Button({ go { step(l.t(R.string.name_lookup)) { time { InetAddress.getAllByName("www.huawei.com") } }; step(l.t(R.string.delay)) { val ms = (1..4).map { val n = System.nanoTime(); Socket().use { it.connect(InetSocketAddress("one.one.one.one", 443), 4000) }; (System.nanoTime() - n) / 1e6 }; "${"%.0f".format(ms.min())} ms" }
                 step(l.t(R.string.internet)) { val u = URL("https://connectivitycheck.gstatic.com/generate_204").openConnection() as HttpURLConnection; u.connectTimeout = 5000; u.readTimeout = 5000; try { if (u.responseCode == 204) "OK" else throw java.io.IOException("HTTP ${u.responseCode}") } finally { u.disconnect() } }
-                if (inside) { step(l.t(R.string.from_inside_harmonyos)) { val a = Store.shell(c, d.id, "ping -c 3 -W 4 one.one.one.one", 20); Regex("= [\\d.]+/([\\d.]+)/").find(a.text)?.let { "${it.groupValues[1]} ms" } ?: throw java.io.IOException(a.text.lines().lastOrNull { it.isNotBlank() } ?: "?") } } } }, shapes = ButtonDefaults.shapes(), enabled = now == null) { Text(t(R.string.connection_2)) }
-            FilledTonalButton({ go { step(l.t(R.string.download)) { load(false) }; step(l.t(R.string.upload)) { load(true) } } }, shapes = ButtonDefaults.shapes(), enabled = now == null) { Text(t(R.string.speed)) } } } }
+                if (inside) { step(l.t(R.string.from_inside_harmonyos)) { val a = Store.shell(c, d.id, "ping -c 3 -W 4 one.one.one.one", 20); Regex("= [\\d.]+/([\\d.]+)/").find(a.text)?.let { "${it.groupValues[1]} ms" } ?: throw java.io.IOException(a.text.lines().lastOrNull { it.isNotBlank() } ?: "?") } } } }, enabled = now == null) { Text(t(R.string.connection_2)) }
+            Button({ go { step(l.t(R.string.download)) { load(false) }; step(l.t(R.string.upload)) { load(true) } } }, enabled = now == null) { Text(t(R.string.speed)) } } } }
     } }
 private fun time(f: () -> Unit): String { val n = System.nanoTime(); f(); return "${(System.nanoTime() - n) / 1000000} ms" }
 /** Megabits a second, over at most ten seconds. */

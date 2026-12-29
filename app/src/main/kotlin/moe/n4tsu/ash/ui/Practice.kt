@@ -1,5 +1,8 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import android.content.res.Configuration
 import android.view.*
 import androidx.activity.compose.BackHandler
@@ -9,7 +12,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.*
@@ -58,20 +60,20 @@ class Practice(private val home: Home, private val done: () -> Unit) {
         Group(t(R.string.does_the_gesture_get_in), t(R.string.if_three_fingers_already_do)) {
             switch(R.drawable.ic_menu, l.t(R.string.use_a_button_on_the), null, way != "swipe") { set(if (it) "button" else "swipe") } } } }
 /** Three fingers on a small phone, over and over, and the menu that follows them. */
-@Composable private fun Fingers(wide: Boolean) { val s = MaterialTheme.colorScheme; val at by rememberInfiniteTransition(label = "fingers").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "at")
+@Composable private fun Fingers(wide: Boolean) { val s = MiuixTheme.colorScheme; val at by rememberInfiniteTransition(label = "fingers").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "at")
     Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), Alignment.Center) { Canvas(if (wide) Modifier.size(168.dp, 92.dp) else Modifier.size(92.dp, 168.dp)) {
         val r = CornerRadius(16.dp.toPx()); val move = FastOutSlowInEasing.transform(((at - .12f) / .4f).coerceIn(0f, 1f)); val menu = FastOutSlowInEasing.transform(((at - .34f) / .22f).coerceIn(0f, 1f)); val seen = (at / .1f).coerceAtMost(1f) * ((.64f - at) / .1f).coerceIn(0f, 1f); val rest = ((1f - at) / .08f).coerceAtMost(1f)
-        val body = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(Offset.Zero, size), r)) }; drawPath(body, s.surfaceBright)
+        val body = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(Offset.Zero, size), r)) }; drawPath(body, s.surfaceContainer)
         clipPath(body) { val long = (if (wide) size.width else size.height) * .5f; val out = (menu - 1) * long; drawRoundRect(s.primaryContainer, if (wide) Offset(out - r.x, 0f) else Offset(0f, out - r.y), if (wide) Size(long + r.x, size.height) else Size(size.width, long + r.y), r, alpha = rest) }
-        drawPath(body, s.outlineVariant, style = Stroke(2.dp.toPx()))
+        drawPath(body, s.dividerLine, style = Stroke(2.dp.toPx()))
         for (i in -1..1) { val along = .14f + .5f * move; val across = .5f + i * .2f; val c = if (wide) Offset(size.width * along, size.height * across) else Offset(size.width * across, size.height * (along + if (i == 0) -.03f else 0f)); drawCircle(s.primary, 7.dp.toPx(), c, seen) }
     } } }
 /** The menu as it comes over HarmonyOS, with nothing behind its buttons yet. */
-@Composable fun PracticeMenu(p: Practice) { val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE; val m = MaterialTheme.motionScheme; val close = { p.open = false }; BackHandler(p.open) { close() }
+@Composable fun PracticeMenu(p: Practice) { val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE; val m = Motion; val close = { p.open = false }; BackHandler(p.open) { close() }
     val dim by animateFloatAsState(if (p.open) .32f else 0f, m.defaultEffectsSpec(), label = "dim"); if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)).then(if (p.open) Modifier.clickable(remember { MutableInteractionSource() }, null) { close() } else Modifier))
     Box(Modifier.fillMaxSize()) { AnimatedVisibility(p.open, Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopCenter), enter = if (wide) slideInHorizontally(m.defaultSpatialSpec()) { -it } else slideInVertically(m.defaultSpatialSpec()) { -it }, exit = if (wide) slideOutHorizontally(m.fastEffectsSpec()) { -it } else slideOutVertically(m.fastEffectsSpec()) { -it }) {
-        Surface(if (wide) Modifier.fillMaxHeight().width(400.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp), if (wide) RoundedCornerShape(topEnd = 36.dp, bottomEnd = 36.dp) else RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp), MaterialTheme.colorScheme.surfaceContainer) {
+        Surface(modifier = if (wide) Modifier.fillMaxHeight().width(400.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp), shape = if (wide) RoundedCornerShape(topEnd = 36.dp, bottomEnd = 36.dp) else RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp), color = MiuixTheme.colorScheme.surface, contentColor = MiuixTheme.colorScheme.onSurface) {
             Column(Modifier.verticalScroll(rememberScrollState()).safeDrawingPadding().padding(20.dp), Arrangement.spacedBy(20.dp)) {
                 Head(t(R.string.the_menu_is_open), t(R.string.these_buttons_work_while_harmonyos), { Logo(64.dp) })
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Quick(R.drawable.ic_arrow_back, t(R.string.back)); Quick(R.drawable.ic_lock, t(R.string.lock)); Quick(R.drawable.ic_keyboard, t(R.string.keyboard)); Quick(R.drawable.ic_speed, t(R.string.meter)); Quick(R.drawable.ic_visibility, t(R.string.stay_on)) }
-                val h = ButtonDefaults.MediumContainerHeight; Row { Onward(t(R.string.close), h) { close() } } } } } } }
+                val h = H; Row { Onward(t(R.string.close), h) { close() } } } } } } }

@@ -1,9 +1,12 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+import top.yukonga.miuix.kmp.window.WindowDialog
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
@@ -19,16 +22,21 @@ import java.util.Date
 
 @Composable private fun Notes.Kind.text() = t(when (this) { Notes.Kind.BEFORE -> R.string.before_updating; Notes.Kind.NEW -> R.string.new_in_it; Notes.Kind.FIXED -> R.string.fixed_in_it; Notes.Kind.SYSTEM -> R.string.container_system; Notes.Kind.KNOWN -> R.string.known_issues })
 /** A release's text as it is meant: the line that sums it up, then its parts as lists. */
-@Composable private fun NotesText(n: Notes) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { val s = MaterialTheme.colorScheme
-    if (n.intro.isNotEmpty()) Text(n.intro, style = MaterialTheme.typography.bodyLarge, color = s.onSurface)
-    for ((k, l) in n.parts) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(k.text(), Modifier.semantics { heading() }, if (k == Notes.Kind.BEFORE) s.error else s.primary, style = MaterialTheme.typography.titleSmallEmphasized); for (x in l) Row { Text("•", Modifier.width(16.dp), s.onSurfaceVariant); Text(x, style = MaterialTheme.typography.bodyMedium, color = s.onSurface) } } }
+@Composable private fun NotesText(n: Notes) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { val s = MiuixTheme.colorScheme
+    if (n.intro.isNotEmpty()) Text(n.intro, style = Type.bodyLarge, color = s.onSurface)
+    for ((k, l) in n.parts) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(k.text(), Modifier.semantics { heading() }, if (k == Notes.Kind.BEFORE) s.error else s.primary, style = Type.titleSmallEmphasized); for (x in l) Row { Text("•", Modifier.width(16.dp), s.onSurfaceVariantSummary); Text(x, style = Type.bodyMedium, color = s.onSurface) } } }
 
 /** What the newer versions bring, and the way to them. */
 @Composable fun UpdateDialog(all: List<Release>, close: () -> Unit) { val c = LocalContext.current; val r = all.firstOrNull() ?: return; val lang = Updates.language(c)
-    AlertDialog(close, icon = { Art(R.drawable.ic_download, 56.dp) }, title = { Text(t(R.string.droidmony_is_available, r.version)) }, text = { Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(20.dp)) {
-        for (x in all) { val n = remember(x, lang) { Notes.read(x.text, lang) }; if (all.size > 1) Text(t(R.string.version_settings, x.version), Modifier.semantics { heading() }, MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMediumEmphasized); NotesText(n) } } },
-        confirmButton = { Button({ web(c, r.apk.ifEmpty { r.page }); close() }, shapes = ButtonDefaults.shapes()) { Text(t(R.string.download)) } },
-        dismissButton = { TextButton({ Store.app(c, Settings.LATER, "${r.version}"); close() }, shapes = ButtonDefaults.shapes()) { Text(t(R.string.later)) } }) }
+    var show by remember { mutableStateOf(true) }; var action by remember { mutableStateOf<(() -> Unit)?>(null) }
+    WindowDialog(show = show, title = t(R.string.droidmony_is_available, r.version), onDismissRequest = { show = false }, onDismissFinished = { action?.invoke() ?: close() }) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), Arrangement.spacedBy(20.dp)) {
+                for (x in all) { val n = remember(x, lang) { Notes.read(x.text, lang) }; if (all.size > 1) Text(t(R.string.version_settings, x.version), Modifier.semantics { heading() }, MiuixTheme.colorScheme.onSurface, style = Type.titleMediumEmphasized); NotesText(n) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                TextButton(text = t(R.string.later), onClick = { action = { Store.app(c, Settings.LATER, "${r.version}"); close() }; show = false }, modifier = Modifier.weight(1f))
+                TextButton(text = t(R.string.download), onClick = { web(c, r.apk.ifEmpty { r.page }); action = { close() }; show = false }, colors = ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) } }
+    } }
 
 private val Changed.Area.sign get() = when (this) { Changed.Area.RECOVERY -> R.drawable.ic_build; Changed.Area.GPU -> R.drawable.ic_memory; Changed.Area.SCREEN -> R.drawable.ic_fullscreen; Changed.Area.SOUND -> R.drawable.ic_volume_up; Changed.Area.VIDEO -> R.drawable.ic_play_arrow; Changed.Area.CAMERA -> R.drawable.ic_camera; Changed.Area.WIFI -> R.drawable.ic_wifi; Changed.Area.SIM -> R.drawable.ic_signal_cellular_alt; Changed.Area.SECURITY -> R.drawable.ic_lock; Changed.Area.MOUSE -> R.drawable.ic_tune; Changed.Area.LIBRARY -> R.drawable.ic_layers; Changed.Area.START -> R.drawable.ic_settings }
 private val Changed.Area.text get() = when (this) { Changed.Area.RECOVERY -> R.string.area_recovery; Changed.Area.GPU -> R.string.area_gpu; Changed.Area.SCREEN -> R.string.area_screen; Changed.Area.SOUND -> R.string.area_sound; Changed.Area.VIDEO -> R.string.area_video; Changed.Area.CAMERA -> R.string.area_camera; Changed.Area.WIFI -> R.string.area_wifi; Changed.Area.SIM -> R.string.area_sim; Changed.Area.SECURITY -> R.string.area_security; Changed.Area.MOUSE -> R.string.area_mouse; Changed.Area.LIBRARY -> R.string.area_library; Changed.Area.START -> R.string.area_start }

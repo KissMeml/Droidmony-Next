@@ -1,11 +1,13 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.theme.*
+
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
@@ -24,20 +26,20 @@ private fun about(c: Context, s: String): String { if (!s.startsWith("@")) retur
 fun web(c: Context, url: String) { try { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (_: android.content.ActivityNotFoundException) {} }
 
 /** Droidmony's own licence, and everything in it that others made. */
-@Composable fun LicensesPage(back: () -> Unit, open: (String) -> Unit) { val c = LocalContext.current; val l = LocalLive.current; val s = MaterialTheme.colorScheme; val all = remember { parts(c) }
+@Composable fun LicensesPage(back: () -> Unit, open: (String) -> Unit) { val c = LocalContext.current; val l = LocalLive.current; val s = MiuixTheme.colorScheme; val all = remember { parts(c) }
     Page(t(R.string.licenses), back) { p -> Column(p) {
-        Surface(Modifier.fillMaxWidth(), RoundedCornerShape(36.dp), s.primaryContainer) { Column(Modifier.padding(24.dp), Arrangement.spacedBy(20.dp)) {
-            Head("Droidmony", "AGPL-3.0 · © 2026 NarYuki", { Art(R.drawable.ic_license, 64.dp, true) }); Text(t(R.string.license_droidmony), style = MaterialTheme.typography.bodyMedium)
-            val h = ButtonDefaults.MediumContainerHeight; Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ open("license/own") }, modifier = Modifier.weight(1f).heightIn(h), shapes = ButtonDefaults.shapesFor(h)) { Text(t(R.string.read_it), maxLines = 1) }; FilledTonalButton({ web(c, SOURCE) }, modifier = Modifier.weight(1f).heightIn(h), shapes = ButtonDefaults.shapesFor(h)) { Text(t(R.string.source_code), maxLines = 1) } } } }
-        all.forEachIndexed { g, x -> Group(about(c, x.name)) { x.list.forEachIndexed { i, q -> tap(null, q.name, listOf(q.version, q.licence).filter { it.isNotEmpty() }.joinToString(" · "), end = { Sign(R.drawable.ic_expand_more, null, Modifier.turned(), s.onSurfaceVariant) }) { open("license/$g-$i") } } } }
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = s.primaryContainer, contentColor = s.onPrimaryContainer) { Column(Modifier.padding(24.dp), Arrangement.spacedBy(20.dp)) {
+            Head("Droidmony", "AGPL-3.0 · © 2026 NarYuki", { Art(R.drawable.ic_license, 64.dp, true) }); Text(t(R.string.license_droidmony), style = Type.bodyMedium)
+            val h = H; Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button({ open("license/own") }, Modifier.weight(1f).heightIn(min = h)) { Text(t(R.string.read_it), maxLines = 1) }; Button({ web(c, SOURCE) }, Modifier.weight(1f).heightIn(min = h)) { Text(t(R.string.source_code), maxLines = 1) } } } }
+        all.forEachIndexed { g, x -> Group(about(c, x.name)) { x.list.forEachIndexed { i, q -> tap(null, q.name, listOf(q.version, q.licence).filter { it.isNotEmpty() }.joinToString(" · "), end = { Sign(R.drawable.ic_expand_more, null, Modifier.turned(), s.onSurfaceVariantSummary) }) { open("license/$g-$i") } } } }
     } } }
 
 /** One of them: whose it is, where it comes from, and the whole text of its licence. */
-@Composable fun LicensePage(which: String, back: () -> Unit) { val c = LocalContext.current; val l = LocalLive.current; val s = MaterialTheme.colorScheme
+@Composable fun LicensePage(which: String, back: () -> Unit) { val c = LocalContext.current; val l = LocalLive.current; val s = MiuixTheme.colorScheme
     val q = remember(which) { if (which == "own") droidmony() else which.split('-').let { n -> parts(c).getOrNull(n[0].toIntOrNull() ?: -1)?.list?.getOrNull(n.getOrNull(1)?.toIntOrNull() ?: -1) } } ?: return
     val body by produceState(emptyList<String>(), q.file) { value = withContext(Dispatchers.IO) { Licences.flow(text(c, q.file)) } }
     Page(q.name, back, listOf(q.version, q.licence).filter { it.isNotEmpty() }.joinToString(" · ")) { p -> SelectionContainer { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, p.calculateTopPadding() + 8.dp, 16.dp, p.calculateBottomPadding() + 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        item { Column(Modifier.widthIn(max = 720.dp).padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) { val about = about(c, q.about); if (about.isNotEmpty()) Text(about, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodyLarge)
+        item { Column(Modifier.widthIn(max = 720.dp).padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) { val about = about(c, q.about); if (about.isNotEmpty()) Text(about, Modifier.padding(horizontal = 8.dp), style = Type.bodyLarge)
             Group { tap(R.drawable.ic_open_in_new, q.url.removePrefix("https://"), "© " + q.holder) { web(c, q.url) } } } }
-        items(body) { x -> Text(x, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 12.dp), s.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) } } } } }
+        items(body) { x -> Text(x, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 12.dp), s.onSurfaceVariantSummary, style = Type.bodySmall) } } } } }

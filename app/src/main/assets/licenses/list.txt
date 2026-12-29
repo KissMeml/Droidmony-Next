@@ -24,7 +24,7 @@ Android robot||CC-BY-3.0|Google LLC|https://developer.android.com/distribute/mar
 AndroidX Compose Animation|1.13.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.animation: animation, animation-core
 AndroidX Compose Foundation|1.13.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.foundation: foundation, foundation-layout
 AndroidX Compose Material Ripple|1.12.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.material: material-ripple
-AndroidX Compose Material 3|1.5.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.material3: material3, material3-ripple
+AndroidX Compose Material 3|1.5.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.material3: material3, material3-ripple, material3-window-size-class
 AndroidX Compose Runtime|1.13.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.runtime: runtime, runtime-annotation, runtime-retain, runtime-saveable
 AndroidX Compose UI|1.13.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.ui: ui, ui-geometry, ui-graphics, ui-text, ui-unit, ui-util
 AndroidX Activity|1.13.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.activity: activity, activity-compose, activity-ktx
@@ -38,8 +38,8 @@ AndroidX Custom View|1.0.0|Apache-2.0|The Android Open Source Project|https://de
 AndroidX Emoji2|1.7.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.emoji2: emoji2
 AndroidX Graphics|1.0.1, 1.1.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.graphics: graphics-path, graphics-shapes
 AndroidX Interpolator|1.0.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.interpolator: interpolator
-AndroidX Lifecycle|2.10.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.lifecycle: lifecycle-common, lifecycle-common-java8, lifecycle-livedata-core, lifecycle-process, lifecycle-runtime, lifecycle-runtime-compose, lifecycle-runtime-ktx, lifecycle-viewmodel, lifecycle-viewmodel-ktx, lifecycle-viewmodel-savedstate
-AndroidX Navigation Event|1.1.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.navigationevent: navigationevent, navigationevent-compose
+AndroidX Lifecycle|2.10.0, 2.11.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.lifecycle: lifecycle-common, lifecycle-common-java8, lifecycle-livedata-core, lifecycle-process, lifecycle-runtime, lifecycle-runtime-compose, lifecycle-runtime-ktx, lifecycle-viewmodel, lifecycle-viewmodel-ktx, lifecycle-viewmodel-savedstate
+AndroidX Navigation Event|1.1.0, 1.2.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.navigationevent: navigationevent, navigationevent-compose
 AndroidX Profile Installer|1.4.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.profileinstaller: profileinstaller
 AndroidX Saved State|1.5.0|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.savedstate: savedstate, savedstate-compose, savedstate-ktx
 AndroidX Startup|1.1.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.startup: startup-runtime
@@ -52,3 +52,13 @@ Kotlin Serialization|1.7.3|Apache-2.0|JetBrains s.r.o. and Kotlin Programming La
 JetBrains Annotations|23.0.0|Apache-2.0|JetBrains s.r.o.|https://github.com/JetBrains/java-annotations|apache-2.0.txt|org.jetbrains: annotations
 Guava ListenableFuture|1.0|Apache-2.0|The Guava Authors|https://github.com/google/guava|apache-2.0.txt|com.google.guava: listenablefuture
 JSpecify|1.0.0|Apache-2.0|The JSpecify Authors|https://github.com/jspecify/jspecify|apache-2.0.txt|org.jspecify: jspecify
+MIUIX|0.9.5-rc06|Apache-2.0|compose-miuix-ui contributors|https://github.com/compose-miuix-ui/miuix|apache-2.0.txt|top.yukonga.miuix.kmp: miuix-ui, miuix-core, miuix-preference, miuix-squircle, miuix-material, miuix-icons-symbol
+JetBrains Compose Animation|1.13.0|Apache-2.0|JetBrains s.r.o. and Jetpack Compose contributors|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.compose.animation: animation, animation-core
+JetBrains Compose Foundation|1.13.0|Apache-2.0|JetBrains s.r.o. and Jetpack Compose contributors|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.compose.foundation: foundation, foundation-layout
+JetBrains Compose Runtime|1.13.0|Apache-2.0|JetBrains s.r.o. and Jetpack Compose contributors|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.compose.runtime: runtime, runtime-saveable
+JetBrains Compose UI|1.13.0|Apache-2.0|JetBrains s.r.o. and Jetpack Compose contributors|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.compose.ui: ui, ui-geometry, ui-graphics, ui-text, ui-unit, ui-util
+JetBrains Compose Material 3 Window Size Class|1.13.0|Apache-2.0|JetBrains s.r.o. and The Android Open Source Project|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.compose.material3: material3-window-size-class
+JetBrains AndroidX Lifecycle|2.11.0|Apache-2.0|JetBrains s.r.o. and The Android Open Source Project|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.androidx.lifecycle: lifecycle-common, lifecycle-runtime, lifecycle-runtime-compose
+JetBrains AndroidX SavedState|1.3.6|Apache-2.0|JetBrains s.r.o. and The Android Open Source Project|https://github.com/JetBrains/compose-multiplatform|apache-2.0.txt|org.jetbrains.androidx.savedstate: savedstate, savedstate-compose
+Material Color Utilities|6.1.0|Apache-2.0|Google LLC, Jordond and contributors|https://github.com/jordond/materialkolor|apache-2.0.txt|com.materialkolor: material-color-utilities
+Poko Annotations|0.23.2|Apache-2.0|Drew Hamilton|https://github.com/drewhamilton/poko|apache-2.0.txt|dev.drewhamilton.poko: poko-annotations
