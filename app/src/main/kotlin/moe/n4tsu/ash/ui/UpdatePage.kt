@@ -1,8 +1,8 @@
 package moe.n4tsu.ash.ui
 
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.*
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -29,13 +29,13 @@ import java.util.Date
 /** What the newer versions bring, and the way to them. */
 @Composable fun UpdateDialog(all: List<Release>, close: () -> Unit) { val c = LocalContext.current; val r = all.firstOrNull() ?: return; val lang = Updates.language(c)
     var show by remember { mutableStateOf(true) }; var action by remember { mutableStateOf<(() -> Unit)?>(null) }
-    WindowDialog(show = show, title = t(R.string.droidmony_is_available, r.version), onDismissRequest = { show = false }, onDismissFinished = { action?.invoke() ?: close() }) {
+    OverlayDialog(show = show, title = t(R.string.droidmony_is_available, r.version), onDismissRequest = { show = false }, onDismissFinished = { action?.invoke() ?: close() }) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), Arrangement.spacedBy(20.dp)) {
                 for (x in all) { val n = remember(x, lang) { Notes.read(x.text, lang) }; if (all.size > 1) Text(t(R.string.version_settings, x.version), Modifier.semantics { heading() }, MiuixTheme.colorScheme.onSurface, style = Type.titleMediumEmphasized); NotesText(n) } }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TextButton(text = t(R.string.later), onClick = { action = { Store.app(c, Settings.LATER, "${r.version}"); close() }; show = false }, modifier = Modifier.weight(1f))
-                TextButton(text = t(R.string.download), onClick = { web(c, r.apk.ifEmpty { r.page }); action = { close() }; show = false }, colors = ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) } }
+                TextButton(text = t(R.string.later), onClick = { if (show) { action = { Store.app(c, Settings.LATER, "${r.version}"); close() }; show = false } }, modifier = Modifier.weight(1f))
+                TextButton(text = t(R.string.download), onClick = { if (show) { web(c, r.apk.ifEmpty { r.page }); action = { close() }; show = false } }, colors = ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) } }
     } }
 
 private val Changed.Area.sign get() = when (this) { Changed.Area.RECOVERY -> R.drawable.ic_build; Changed.Area.GPU -> R.drawable.ic_memory; Changed.Area.SCREEN -> R.drawable.ic_fullscreen; Changed.Area.SOUND -> R.drawable.ic_volume_up; Changed.Area.VIDEO -> R.drawable.ic_play_arrow; Changed.Area.CAMERA -> R.drawable.ic_camera; Changed.Area.WIFI -> R.drawable.ic_wifi; Changed.Area.SIM -> R.drawable.ic_signal_cellular_alt; Changed.Area.SECURITY -> R.drawable.ic_lock; Changed.Area.MOUSE -> R.drawable.ic_tune; Changed.Area.LIBRARY -> R.drawable.ic_layers; Changed.Area.START -> R.drawable.ic_settings }

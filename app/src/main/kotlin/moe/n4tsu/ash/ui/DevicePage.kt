@@ -1,7 +1,7 @@
 package moe.n4tsu.ash.ui
 
 import top.yukonga.miuix.kmp.basic.*
-import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
+import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.*
 
 import androidx.compose.animation.*
@@ -37,7 +37,7 @@ import kotlinx.coroutines.*
             DropdownItem(text = t(R.string.rename), icon = { m -> Sign(R.drawable.ic_edit, modifier = m) }, onClick = { name = true }),
             DropdownItem(text = t(R.string.duplicate), icon = { m -> Sign(R.drawable.ic_content_copy, modifier = m) }, onClick = { go("new/${d.id}") }),
             DropdownItem(text = t(R.string.delete_device), enabled = users.isEmpty() && g == Stage.OFF, icon = { m -> Sign(R.drawable.ic_delete, modifier = m) }, onClick = { gone = true }))
-        WindowIconDropdownMenu(entry = DropdownEntry(items), content = { Sign(R.drawable.ic_more_vert, t(R.string.more)) })
+        OverlayIconDropdownMenu(entry = DropdownEntry(items), content = { Sign(R.drawable.ic_more_vert, t(R.string.more)) })
     }) { p -> Column(p) {
         val cardColor = if (g == Stage.OFF) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.primaryContainer
         val ink = if (g == Stage.OFF) MiuixTheme.colorScheme.onSurfaceContainer else MiuixTheme.colorScheme.onPrimaryContainer
