@@ -48,7 +48,7 @@ fun askWifi(h: Home?) = h?.ask(Manifest.permission.ACCESS_FINE_LOCATION, Manifes
         else -> Onward(t(R.string.next), h) { on() } } }) { i -> when (steps[i + 1]) {
         "hello" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(32.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             Logo(176.dp)
-            Text(t(R.string.welcome_to_droidmony), style = Type.headlineLargeEmphasized, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            Text(t(R.string.welcome_to_droidmony), style = MiuixTheme.textStyles.title1, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         "phone" -> { val room = Firmware.room("phone").first; val much = l.free == 0L || l.free > room; Question(R.drawable.ic_phone_android, t(R.string.requirements), t(R.string.what_it_takes_to_run)) {
             Group { line(R.drawable.ic_memory, l.t(R.string.chip), l.t(R.string.needs_adreno_or_mali, listOf(Build.SOC_MANUFACTURER.replace("QTI", "Qualcomm"), Build.SOC_MODEL).filter { it != Build.UNKNOWN }.joinToString(" ").ifEmpty { "—" })) { State(Limits.gpu) }; line(R.drawable.ic_settings, "Android", l.t(R.string.needs_12_or_newer, Build.VERSION.RELEASE)) { State(true) }; line(R.drawable.ic_terminal, l.t(R.string.kernel), l.t(R.string.needs_4_19_or_newer, Limits.kernel.substringBefore('-'))) { State(Limits.kernelGood) }; line(R.drawable.ic_storage, l.t(R.string.free_space), l.t(R.string.needs, Meter.size(l.free), Meter.size(room))) { State(much) } }
             if (!Limits.gpu) Notice(R.drawable.ic_error, t(R.string.only_adreno_and_mali_are_supported), true)
@@ -72,7 +72,7 @@ fun askWifi(h: Home?) = h?.ask(Manifest.permission.ACCESS_FINE_LOCATION, Manifes
 @Composable private fun State(good: Boolean) = Sign(if (good) R.drawable.ic_check_circle else R.drawable.ic_warning, null, tint = if (good) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.error)
 private fun Rows.line(icon: Int, title: String, below: String, end: (@Composable () -> Unit)? = null) = row { BasicComponent(title = title, summary = below, startAction = { Sign(icon, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, endActions = end?.let { { it() } }) }
 /** How one of the limits stands, large. */
-@Composable fun Standing(good: Boolean, yes: String, no: String, below: String, icon: Int = R.drawable.ic_lock) = Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (good) MiuixTheme.colorScheme.primaryContainer else MiuixTheme.colorScheme.surfaceContainer, contentColor = if (good) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurfaceContainer) { Box(Modifier.padding(24.dp)) { Head(if (good) yes else no, below, { Art(if (good) R.drawable.ic_check_circle else icon, 56.dp, good) }) } }
+@Composable fun Standing(good: Boolean, yes: String, no: String, below: String, icon: Int = R.drawable.ic_lock) = Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(24.dp), colors = CardDefaults.defaultColors(color = if (good) MiuixTheme.colorScheme.primaryContainer else MiuixTheme.colorScheme.surfaceContainer, contentColor = if (good) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurfaceContainer)) { Box { Head(if (good) yes else no, below, { Art(if (good) R.drawable.ic_check_circle else icon, 56.dp, good) }) } }
 
 fun Rows.maker(l: Live, go: () -> Unit) = if (Limits.samsung) tap(R.drawable.ic_bolt, l.t(R.string.never_auto_sleeping_apps), l.t(R.string.add_droidmony_to_the_list), onClick = go) else tap(R.drawable.ic_bolt, l.t(R.string.background_autostart), l.t(R.string.switch_it_on_for_droidmony), onClick = go)
 
@@ -86,7 +86,7 @@ fun Rows.maker(l: Live, go: () -> Unit) = if (Limits.samsung) tap(R.drawable.ic_
         tap(null, l.t(R.string.n_1_developer_options), if (v.developer) l.t(R.string.on) else build, end = { Mark(v.developer) }) { if (v.developer) Limits.openDeveloper(c) else Limits.openAbout(c) }
         tap(null, l.t(R.string.n_2_the_switch), l.t(R.string.quoted, n), enabled = v.developer, end = { Mark(false) }) { Limits.openDeveloper(c) } }
     Group(if (v.switch == null) null else t(R.string.if_the_switch_is_not), t(R.string.developer_options_stay_on_switched)) {
-        row { BasicComponent(startAction = { Sign(R.drawable.ic_terminal) }, endActions = { Sign(R.drawable.ic_content_copy, l.t(R.string.copy)) }, onClick = { copy(c) }) { Text(l.t(R.string.with_adb_from_a_computer), style = Type.titleMedium); Text(Limits.ADB, fontFamily = FontFamily.Monospace, style = Type.bodySmall, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) } } } }
+        row { BasicComponent(startAction = { Sign(R.drawable.ic_terminal) }, endActions = { Sign(R.drawable.ic_content_copy, l.t(R.string.copy)) }, onClick = { copy(c) }) { Text(l.t(R.string.with_adb_from_a_computer), style = MiuixTheme.textStyles.headline1); Text(Limits.ADB, fontFamily = FontFamily.Monospace, style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) } } } }
 private fun copy(c: Context) = c.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("adb", Limits.ADB))
 @Composable private fun RowScope.ProcessButton(v: Leave, h: Dp) { val c = LocalContext.current
     if (v.switch == null) Onward(t(R.string.copy_the_command), h, R.drawable.ic_content_copy) { copy(c) } else if (v.developer) Onward(t(R.string.open_developer_options), h, R.drawable.ic_open_in_new) { Limits.openDeveloper(c) } else Onward(t(R.string.open_about_phone), h, R.drawable.ic_open_in_new) { Limits.openAbout(c) } }
@@ -94,4 +94,4 @@ private fun copy(c: Context) = c.getSystemService(ClipboardManager::class.java).
 /** The same step by itself, from the settings. */
 @Composable fun ProcessPage(back: () -> Unit) { val v = rememberLeave(); val h = H
     Page(t(R.string.limit_on_processes), back, bottom = { if (!v.processes) Box(Modifier.fillMaxWidth().navigationBarsPadding(), Alignment.Center) { Row(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(20.dp, 12.dp)) { ProcessButton(v, h) } } }) { p -> Column(p) {
-        Text(t(R.string.android_allows_32_child_processes), Modifier.padding(horizontal = 8.dp), MiuixTheme.colorScheme.onSurfaceVariantSummary, style = Type.bodyMedium); ProcessSteps(v) } } }
+        Text(t(R.string.android_allows_32_child_processes), Modifier.padding(horizontal = 8.dp), MiuixTheme.colorScheme.onSurfaceVariantSummary, style = MiuixTheme.textStyles.body2); ProcessSteps(v) } } }

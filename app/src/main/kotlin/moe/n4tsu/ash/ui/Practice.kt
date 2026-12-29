@@ -1,5 +1,6 @@
 package moe.n4tsu.ash.ui
 
+import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.theme.*
 
@@ -69,9 +70,9 @@ class Practice(private val home: Home, private val done: () -> Unit) {
         for (i in -1..1) { val along = .14f + .5f * move; val across = .5f + i * .2f; val c = if (wide) Offset(size.width * along, size.height * across) else Offset(size.width * across, size.height * (along + if (i == 0) -.03f else 0f)); drawCircle(s.primary, 7.dp.toPx(), c, seen) }
     } } }
 /** The menu as it comes over HarmonyOS, with nothing behind its buttons yet. */
-@Composable fun PracticeMenu(p: Practice) { val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE; val m = Motion; val close = { p.open = false }; BackHandler(p.open) { close() }
-    val dim by animateFloatAsState(if (p.open) .32f else 0f, m.defaultEffectsSpec(), label = "dim"); if (dim > 0f) Box(Modifier.fillMaxSize().background(MiuixTheme.colorScheme.windowDimming.copy(alpha = dim)).then(if (p.open) Modifier.clickable(remember { MutableInteractionSource() }, null) { close() } else Modifier))
-    Box(Modifier.fillMaxSize()) { AnimatedVisibility(p.open, Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopCenter), enter = if (wide) slideInHorizontally(m.defaultSpatialSpec()) { -it } else slideInVertically(m.defaultSpatialSpec()) { -it }, exit = if (wide) slideOutHorizontally(m.fastEffectsSpec()) { -it } else slideOutVertically(m.fastEffectsSpec()) { -it }) {
+@Composable fun PracticeMenu(p: Practice) { val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE; val close = { p.open = false }; BackHandler(p.open) { close() }
+    val dim by animateFloatAsState(if (p.open) .32f else 0f, folmeSpring(damping = 1f, response = 0.35f), label = "dim"); if (dim > 0f) Surface(modifier = Modifier.fillMaxSize(), color = MiuixTheme.colorScheme.windowDimming.copy(alpha = dim), onClick = { if (p.open) close() }, enabled = p.open) { }
+    Box(Modifier.fillMaxSize()) { AnimatedVisibility(p.open, Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopCenter), enter = if (wide) slideInHorizontally(folmeSpring(damping = 0.9f, response = 0.35f)) { -it } else slideInVertically(folmeSpring(damping = 0.9f, response = 0.35f)) { -it }, exit = if (wide) slideOutHorizontally(folmeSpring(damping = 1f, response = 0.2f)) { -it } else slideOutVertically(folmeSpring(damping = 1f, response = 0.2f)) { -it }) {
         Surface(modifier = if (wide) Modifier.fillMaxHeight().width(400.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp), shape = if (wide) RoundedCornerShape(topEnd = 36.dp, bottomEnd = 36.dp) else RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp), color = MiuixTheme.colorScheme.surface, contentColor = MiuixTheme.colorScheme.onSurface) {
             Column(Modifier.verticalScroll(rememberScrollState()).safeDrawingPadding().padding(20.dp), Arrangement.spacedBy(20.dp)) {
                 Head(t(R.string.the_menu_is_open), t(R.string.these_buttons_work_while_harmonyos), { Logo(64.dp) })

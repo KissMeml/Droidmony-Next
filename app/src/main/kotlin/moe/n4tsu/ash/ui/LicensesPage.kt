@@ -28,9 +28,9 @@ fun web(c: Context, url: String) { try { c.startActivity(android.content.Intent(
 @Composable fun LicensesPage(back: () -> Unit, open: (String) -> Unit) { val c = LocalContext.current; val s = MiuixTheme.colorScheme; val all = remember { parts(c) }
     Page(t(R.string.licenses), back) { p -> Column(p) {
         Card(Modifier.fillMaxWidth(), cornerRadius = 16.dp, insideMargin = PaddingValues(24.dp), colors = CardDefaults.defaultColors(color = s.primaryContainer, contentColor = s.onPrimaryContainer)) { Column(Modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Head("Droidmony", "AGPL-3.0 · © 2026 NarYuki", { Art(R.drawable.ic_license, 64.dp, true) }); Text(t(R.string.license_droidmony), style = Type.bodyMedium)
+            Head("Droidmony", "AGPL-3.0 · © 2026 NarYuki", { Art(R.drawable.ic_license, 64.dp, true) }); Text(t(R.string.license_droidmony), style = MiuixTheme.textStyles.body2)
             val h = H; Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton({ open("license/own") }, Modifier.weight(1f).heightIn(min = h)) { Text(t(R.string.read_it), maxLines = 1) }; Button({ web(c, SOURCE) }, Modifier.weight(1f).heightIn(min = h)) { Text(t(R.string.source_code), maxLines = 1) } } } }
+                Button({ open("license/own") }, Modifier.weight(1f).heightIn(min = h), colors = ButtonDefaults.buttonColorsPrimary()) { Text(t(R.string.read_it), maxLines = 1) }; Button({ web(c, SOURCE) }, Modifier.weight(1f).heightIn(min = h)) { Text(t(R.string.source_code), maxLines = 1) } } } }
         all.forEachIndexed { g, x -> Group(about(c, x.name)) { x.list.forEachIndexed { i, q -> tap(null, q.name, listOf(q.version, q.licence).filter { it.isNotEmpty() }.joinToString(" · "), end = { Sign(R.drawable.ic_expand_more, null, Modifier.turned(), s.onSurfaceVariantSummary) }) { open("license/$g-$i") } } } }
     } } }
 
@@ -39,6 +39,6 @@ fun web(c: Context, url: String) { try { c.startActivity(android.content.Intent(
     val q = remember(which) { if (which == "own") droidmony() else which.split('-').let { n -> parts(c).getOrNull(n[0].toIntOrNull() ?: -1)?.list?.getOrNull(n.getOrNull(1)?.toIntOrNull() ?: -1) } } ?: return
     val body by produceState(emptyList<String>(), q.file) { value = withContext(Dispatchers.IO) { Licences.flow(text(c, q.file)) } }
     Page(q.name, back, listOf(q.version, q.licence).filter { it.isNotEmpty() }.joinToString(" · ")) { p -> SelectionContainer { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, p.calculateTopPadding() + 8.dp, 16.dp, p.calculateBottomPadding() + 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        item(key = "header", contentType = "header") { Column(Modifier.widthIn(max = 720.dp).padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) { val about = about(c, q.about); if (about.isNotEmpty()) Text(about, Modifier.padding(horizontal = 8.dp), style = Type.bodyLarge)
+        item(key = "header", contentType = "header") { Column(Modifier.widthIn(max = 720.dp).padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) { val about = about(c, q.about); if (about.isNotEmpty()) Text(about, Modifier.padding(horizontal = 8.dp), style = MiuixTheme.textStyles.body1)
             Group { tap(R.drawable.ic_open_in_new, q.url.removePrefix("https://"), "© " + q.holder) { web(c, q.url) } } } }
-        itemsIndexed(body, key = { i, _ -> "line-$i" }, contentType = { _, _ -> "line" }) { _, x -> Text(x, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 12.dp), s.onSurfaceVariantSummary, style = Type.bodySmall) } } } } }
+        itemsIndexed(body, key = { i, _ -> "line-$i" }, contentType = { _, _ -> "line" }) { _, x -> Text(x, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 12.dp), s.onSurfaceVariantSummary, style = MiuixTheme.textStyles.footnote1) } } } } }

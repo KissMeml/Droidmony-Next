@@ -35,12 +35,12 @@ import kotlinx.coroutines.*
             tap(R.drawable.ic_lock, t(R.string.import_trusted_ca), t(R.string.import_trusted_ca_note)) { pickCa.launch(arrayOf("*/*")) }
         }
         val a = apps
-        if (!up) Nothing(R.drawable.ic_apps, t(R.string.harmonyos_is_not_running), t(R.string.its_own_bundle_manager_installs)) { val power = rememberPower(); PrimaryButton({ power.start(d.id) }) { Text(t(R.string.start)) } }
+        if (!up) Nothing(R.drawable.ic_apps, t(R.string.harmonyos_is_not_running), t(R.string.its_own_bundle_manager_installs)) { val power = rememberPower(); Button({ power.start(d.id) }, colors = ButtonDefaults.buttonColorsPrimary()) { Text(t(R.string.start)) } }
         else if (a == null) Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) { Busy(36.dp) } else if (a.isEmpty()) Nothing(R.drawable.ic_error, t(R.string.no_list), wrong)
         else { SearchBar(inputField = { InputField(query = find, onQueryChange = { find = it }, onSearch = { searching = false }, expanded = searching, onExpandedChange = { searching = it }, label = t(R.string.search)) }, expanded = searching, onExpandedChange = { searching = it }) { }
             val system = { b: String -> b.startsWith("com.ohos.") || b.startsWith("com.huawei.") || b.startsWith("ohos.") }; Choice(listOf(false to t(R.string.added), true to t(R.string.all)), all) { all = it }
             val s = remember(a, all, find) { a.filter { (all || !system(it.bundle)) && it.bundle.contains(find.trim(), true) } }
             if (s.isEmpty()) Text(t(R.string.none), Modifier.padding(8.dp), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             Group { for (x in s) row { key(x.bundle) { BasicComponent(title = x.bundle, startAction = { Sign(R.drawable.ic_apps, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, endActions = { IconButton({ gone = x.bundle }) { Sign(R.drawable.ic_delete, t(R.string.uninstall_apps)) } }, onClick = { scope.launch { val r = withContext(Dispatchers.IO) { Installer.open(c, d.id, x.bundle) }; if ("successfully" in r) l.show(d.id) else say = r.take(200) } }) } } } }
-        Text(t(R.string.packages_without_a_signature_work), Modifier.padding(horizontal = 8.dp), style = Type.bodySmall, color = MiuixTheme.colorScheme.onSurfaceVariantSummary); Spacer(Modifier.height(72.dp))
+        Text(t(R.string.packages_without_a_signature_work), Modifier.padding(horizontal = 8.dp), style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.onSurfaceVariantSummary); Spacer(Modifier.height(72.dp))
     } } }
