@@ -12,7 +12,6 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
@@ -71,7 +70,7 @@ import kotlinx.coroutines.*
             } }
 }
 private fun hint0(p: Pack) = p.offer?.name ?: p.model.substringBefore(';').ifEmpty { "HarmonyOS" }
-@Composable fun Notice(icon: Int, text: String, bad: Boolean = false) = Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (bad) MiuixTheme.colorScheme.errorContainer else MiuixTheme.colorScheme.secondaryContainer, contentColor = if (bad) MiuixTheme.colorScheme.onErrorContainer else MiuixTheme.colorScheme.onSurface) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Sign(icon); Text(text, style = Type.bodyMedium) } }
+@Composable fun Notice(icon: Int, text: String, bad: Boolean = false) = Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (bad) MiuixTheme.colorScheme.errorContainer else MiuixTheme.colorScheme.secondaryContainer, contentColor = if (bad) MiuixTheme.colorScheme.onErrorContainer else MiuixTheme.colorScheme.onSecondaryContainer) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Sign(icon); Text(text, style = Type.bodyMedium) } }
 
 @Composable private fun OfferCard(o: Offer, on: Boolean, modifier: Modifier, pick: () -> Unit) { val m = Motion; val s = MiuixTheme.colorScheme
     val back by animateColorAsState(if (on) s.primaryContainer else s.surfaceContainer, m.defaultEffectsSpec(), label = "offer")
@@ -80,7 +79,7 @@ private fun hint0(p: Pack) = p.offer?.name ?: p.model.substringBefore(';').ifEmp
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(o.name, style = Type.titleLargeEmphasized); Text(o.version, style = Type.bodyMedium); Text(Meter.size(o.size), style = Type.bodyMedium) } } } }
 
 /** Free space, and what of it goes. */
-@Composable private fun Room(room: Pair<Long, Long>, free: Long, enough: Boolean) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = if (enough) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.errorContainer, contentColor = if (enough) MiuixTheme.colorScheme.onSurfaceContainer else MiuixTheme.colorScheme.onErrorContainer) { Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
+@Composable private fun Room(room: Pair<Long, Long>, free: Long, enough: Boolean) = Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (enough) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.errorContainer, contentColor = if (enough) MiuixTheme.colorScheme.onSurfaceContainer else MiuixTheme.colorScheme.onErrorContainer) { Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) { Sign(R.drawable.ic_storage); Spacer(Modifier.width(12.dp)); Text(if (enough) t(R.string.space) else t(R.string.not_enough_space), Modifier.weight(1f), style = Type.titleMediumEmphasized); Text(t(R.string.free, Meter.size(free)), style = Type.bodyMedium) }
     LinearProgressIndicator(progress = { if (free <= 0) 0f else (room.first.toFloat() / free).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = if (enough) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.error), height = 8.dp)
     Text(t(R.string.while_it_is_made_about, Meter.size(room.first), Meter.size(room.second)), style = Type.bodyMedium) } }
@@ -91,7 +90,7 @@ private fun hint0(p: Pack) = p.offer?.name ?: p.model.substringBefore(';').ifEmp
     LaunchedEffect(j.done) { if (j.done) l.look() }
     Page(j.title, back, if (j.big) t(R.string.creating_the_container) else null) { p -> Column(p) {
         val fore = if (bad) s.onErrorContainer else s.onPrimaryContainer
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = if (bad) s.errorContainer else s.primaryContainer, contentColor = fore) { Column(Modifier.padding(24.dp).fillMaxWidth(), Arrangement.spacedBy(20.dp)) {
+        Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = if (bad) s.errorContainer else s.primaryContainer, contentColor = fore) { Column(Modifier.padding(24.dp).fillMaxWidth(), Arrangement.spacedBy(20.dp)) {
             if (j.running) Row(verticalAlignment = Alignment.CenterVertically) { Ring(j.whole, 112.dp); Spacer(Modifier.width(24.dp)); Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) { Text(if (j.waiting) t(R.string.waiting_for_the_network) else jobLeft(j) ?: jobLine(j), style = Type.headlineSmallEmphasized); if (j.speed > 0) Text("${Meter.size(j.speed)}/s", style = Type.bodyLarge) } }
             else Head(if (j.done) t(R.string.ready) else if (j.error == "stopped") t(R.string.stopped) else t(R.string.could_not_be_created), if (j.error == "stopped") "" else j.error ?: t(R.string.can_be_started_now), { if (bad) Sign(R.drawable.ic_error, modifier = Modifier.size(48.dp)) else Face(j.pc, true) })
             if (j.running) StepList(j.steps, j.step) { if (it == j.step) j.detail.ifEmpty { null } else null }
