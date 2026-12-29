@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import moe.n4tsu.ash.ui.*
+import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Layers
@@ -68,7 +69,7 @@ class Home : ComponentActivity() {
         BackHandler(stack.size == 1 && tab == 1 && stack[0] == "") { tab = 0 }
         var pulled by remember { mutableFloatStateOf(0f) }
         PredictiveBackHandler(stack.size > 1) { p -> try { p.collect { pulled = it.progress }; back() } finally { pulled = 0f } }
-        val m = Motion; val space = m.defaultSpatialSpec<IntOffset>(); val fade = m.defaultEffectsSpec<Float>()
+        val space = folmeSpring<IntOffset>(damping = 0.9f, response = 0.35f); val fade = folmeSpring<Float>(damping = 1f, response = 0.35f)
         AnimatedContent(stack.toList(), transitionSpec = { val s = if (targetState.size >= initialState.size) 1 else -1; (slideInHorizontally(space) { s * it / 4 } + fadeIn(fade)) togetherWith (slideOutHorizontally(space) { -s * it / 4 } + fadeOut(fade)) }, contentKey = { it.last() }, label = "page") { st ->
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.graphicsLayerPulled { pulled }) { hold.SaveableStateProvider(st.last()) { val w = st.last().split('/'); val id = w.getOrElse(1) { "" }
                 val d = live.device(id)
