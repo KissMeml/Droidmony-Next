@@ -167,8 +167,6 @@ private fun symbolFor(id: Int): VariableSymbol? = when (id) {
 /** A small pill to pick one of a few, as the filter rows of the log do. */
 @Composable fun Chip(text: String, on: Boolean, onClick: () -> Unit) = Button(onClick, colors = if (on) ButtonDefaults.buttonColorsPrimary() else ButtonDefaults.buttonColors(), cornerRadius = 18.dp, minHeight = 36.dp, insideMargin = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(text, style = MiuixTheme.textStyles.footnote1) }
 
-/** A wide floating button with a name, over the pages. */
-@Composable fun BigFab(text: String, icon: Int, onClick: () -> Unit) = Surface(onClick, shape = RoundedCornerShape(50), color = MiuixTheme.colorScheme.primary, contentColor = MiuixTheme.colorScheme.onPrimary, shadowElevation = 4.dp) { Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Sign(icon, null, Modifier.size(24.dp)); Text(text, style = MiuixTheme.textStyles.button) } }
 
 /** A row or a set of rows inside one card, as MIUIX groups its lists; `first` and `last` round the corners at the ends of a lazy list. */
 @Composable fun Segment(first: Boolean, last: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(modifier.fillMaxWidth().squircleSurface(color = MiuixTheme.colorScheme.surfaceContainer, topStart = if (first) 16.dp else 0.dp, topEnd = if (first) 16.dp else 0.dp, bottomEnd = if (last) 16.dp else 0.dp, bottomStart = if (last) 16.dp else 0.dp), content = content)

@@ -1,9 +1,12 @@
 package moe.n4tsu.ash.ui
 
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.*
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.*
 
 import android.Manifest
@@ -87,7 +90,7 @@ import java.io.File
     LaunchedEffect(editShow, editSession) { if (!editShow) return@LaunchedEffect; var attached = false; for (i in 0 until 10) { try { focus.requestFocus(); attached = true; break } catch (_: Exception) { delay(50) } }; if (attached) { delay(60); keyboard?.show() } }
     LaunchedEffect(up, mine) { all = if (up) withContext(Dispatchers.IO) { Params.parse(Store.shell(c, d.id, "param get", 20).text) } else null }
     fun put(k: String, v: String?) { mine = mine.filter { it.first != k } + if (v == null) emptyList() else listOf(k to v); Store.write(file, mine.joinToString("") { "${it.first}=${it.second}\n" }); if (v != null && up) scope.launch { val r = withContext(Dispatchers.IO) { Store.shell(c, d.id, "param set ${Store.quote(k)} ${Store.quote(v)}", 8).text }; bar.showSnackbar(if ("success" in r) l.t(R.string.set_now_and_at_each) else l.t(R.string.counts_from_the_next_start)) } }
-    Page(t(R.string.parameters), back, d.name, snackbar = { SnackbarHost(bar) }, fab = { BigFab(t(R.string.add), R.drawable.ic_add) { openEdit("" to "") } }) { p ->
+    Page(t(R.string.parameters), back, d.name, snackbar = { SnackbarHost(bar) }, fab = { FloatingActionButton({ openEdit("" to "") }) { Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Add), contentDescription = t(R.string.add), tint = MiuixTheme.colorScheme.onPrimary) } }) { p ->
         OverlayDialog(
             show = editShow,
             title = t(R.string.parameter),
