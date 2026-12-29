@@ -11,12 +11,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -38,21 +36,23 @@ class Menu : ComponentActivity() {
         val l = LocalLive.current; val wide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE; val m = Motion; val show = remember { MutableTransitionState(false).apply { targetState = true } }; var after by remember { mutableStateOf<(() -> Unit)?>(null) }
         val close = { then: (() -> Unit)? -> after = then; show.targetState = false }; LaunchedEffect(show.isIdle, show.currentState) { if (show.isIdle && !show.currentState) { leave(); after?.invoke() } }
         BackHandler { close(null) }; val dim by animateFloatAsState(if (show.targetState) .32f else 0f, m.defaultEffectsSpec(), label = "dim")
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)).clickable(remember { MutableInteractionSource() }, null) { close(null) }) {
+        val scrim = MiuixTheme.colorScheme.windowDimming.copy(alpha = dim)
+        Box(Modifier.fillMaxSize().background(scrim).pointerInput(Unit) { detectTapGestures { close(null) } }) {
             AnimatedVisibility(show, Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopCenter), enter = if (wide) slideInHorizontally(m.defaultSpatialSpec()) { -it } else slideInVertically(m.defaultSpatialSpec()) { -it }, exit = if (wide) slideOutHorizontally(m.fastEffectsSpec()) { -it } else slideOutVertically(m.fastEffectsSpec()) { -it }) {
                 // back the way it came
                 var pulled by remember { mutableFloatStateOf(0f) }; val drag = Modifier.draggable(rememberDraggableState { pulled += it }, if (wide) Orientation.Horizontal else Orientation.Vertical, onDragStarted = { pulled = 0f }, onDragStopped = { v -> if (pulled < -120 || v < -900) close(null) })
-                Surface(modifier = (if (wide) Modifier.fillMaxHeight().width(400.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)).then(drag).clickable(remember { MutableInteractionSource() }, null) { }, shape = if (wide) RoundedCornerShape(topEnd = 36.dp, bottomEnd = 36.dp) else RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp), color = MiuixTheme.colorScheme.surface, contentColor = MiuixTheme.colorScheme.onSurface) {
-                    Column(Modifier.verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.displayCutout).padding(20.dp), Arrangement.spacedBy(20.dp)) { Contents(d, l, close)
+                // The sheet consumes its own taps so that only the scrim around it closes the menu.
+                Surface(modifier = (if (wide) Modifier.fillMaxHeight().width(400.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)).then(drag).pointerInput(Unit) { detectTapGestures { } }, shape = if (wide) RoundedCornerShape(topEnd = 36.dp, bottomEnd = 36.dp) else RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp), color = MiuixTheme.colorScheme.surface, contentColor = MiuixTheme.colorScheme.onSurface) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.displayCutout).padding(horizontal = 12.dp).padding(top = 20.dp, bottom = 20.dp), Arrangement.spacedBy(12.dp)) { Contents(d, l, close)
                         if (!wide) Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).background(MiuixTheme.colorScheme.dividerLine, CircleShape)) } } } }
     }
 
     @Composable private fun ColumnScope.Contents(d: Device, l: Live, close: ((() -> Unit)?) -> Unit) {
         val x = l.states[d.id]?.meter; val g = l.stage(d.id)
-        Head(d.name, if (g == Stage.READY && x != null) "${x.fps.toInt()} FPS · CPU ${x.cpu.toInt()}% · ${Meter.size(x.memory)}" else l.t(g.text), { Face(d.pc, true) }) { IconButton({ close(null) }, backgroundColor = MiuixTheme.colorScheme.secondaryVariant) { Sign(R.drawable.ic_close, t(R.string.close)) } }
+        Box(Modifier.padding(horizontal = 8.dp)) { Head(d.name, if (g == Stage.READY && x != null) "${x.fps.toInt()} FPS · CPU ${x.cpu.toInt()}% · ${Meter.size(x.memory)}" else l.t(g.text), { Face(d.pc, true) }) { IconButton({ close(null) }, backgroundColor = MiuixTheme.colorScheme.secondaryVariant) { Sign(R.drawable.ic_close, t(R.string.close)) } } }
         val appCtx = androidx.compose.ui.platform.LocalContext.current
         var pip by remember { mutableStateOf(Store.app(appCtx).on(Settings.PIP)) }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.SpaceBetween) {
             Quick(R.drawable.ic_arrow_back, t(R.string.back), size = 48.dp) { close { l.key(d.id, 158) } }
             Quick(R.drawable.ic_lock, t(R.string.lock), size = 48.dp) { close { l.key(d.id, 116) } }
             Quick(R.drawable.ic_keyboard, t(R.string.keyboard), size = 48.dp) { close { l.keys(d.id) } }

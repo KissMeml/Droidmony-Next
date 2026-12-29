@@ -7,10 +7,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.*
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import moe.n4tsu.ash.ui.*
 import top.yukonga.miuix.kmp.basic.*
@@ -21,6 +29,9 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.*
 import droidmony.Settings
 import kotlinx.coroutines.*
+import kotlinx.coroutines.Job as CoroutineJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 
 /** Droidmony's own pages. They have a process of their own, so that neither side can take the other down. */
 class Home : ComponentActivity() {
@@ -28,7 +39,10 @@ class Home : ComponentActivity() {
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved); enableEdgeToEdge(); live = live(this); Installer.ready(this); Installer.tidy(this); page(intent)
         if (saved == null) lifecycleStart()
-        setContent { Theme { CompositionLocalProvider(LocalLive provides live) { Surface(Modifier.fillMaxSize(), color = MiuixTheme.colorScheme.surface) { Pages() } } } }
+        // One root MiuixTheme per activity. Its Scaffold hosts the app-wide Overlay* popups above every page.
+        setContent { Theme { CompositionLocalProvider(LocalLive provides live) {
+            Scaffold(Modifier.fillMaxSize(), containerColor = MiuixTheme.colorScheme.surface, contentWindowInsets = WindowInsets(0)) { Box(Modifier.fillMaxSize()) { Pages() } }
+        } } }
     }
     override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); page(i) }
     /** From the notification: to the work that goes on. */
@@ -68,14 +82,25 @@ class Home : ComponentActivity() {
     }
 
     @Composable private fun Tabs(tab: Int, set: (Int) -> Unit, open: (String) -> Unit) {
-        val hold = rememberSaveableStateHolder(); val fade = Motion.defaultEffectsSpec<Float>()
+        val hold = rememberSaveableStateHolder()
         val containers = remember { MiuixIcons.Symbol.Layers.toImageVector() }; val settings = remember { MiuixIcons.Symbol.Settings.toImageVector() }
-        Scaffold(Modifier.fillMaxSize(), containerColor = MiuixTheme.colorScheme.surface, contentWindowInsets = WindowInsets(0), bottomBar = {
+        val pagerState = rememberPagerState(initialPage = tab, pageCount = { 2 })
+        val selection = rememberShellSelection(pagerState)
+        // The parent's tab is the saved choice; the pager follows it, and reports back once the page actually changes.
+        LaunchedEffect(pagerState) { snapshotFlow { pagerState.currentPage }.distinctUntilChanged().drop(1).collect { set(it) } }
+        LaunchedEffect(tab) { if (tab != selection.selectedIndex) selection.select(tab) }
+        // The shell is transparent: the pages paint the surface, and it stays continuous behind the floating bar.
+        Scaffold(Modifier.fillMaxSize(), containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0), bottomBar = {
             Box(Modifier.fillMaxWidth()) { FloatingNavigationBar {
-                FloatingNavigationBarItem(tab == 0, { set(0) }, containers, t(R.string.containers))
-                FloatingNavigationBarItem(tab == 1, { set(1) }, settings, t(R.string.settings)) } }
-        }) { pad ->
-            AnimatedContent(tab, Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) }, label = "tab") { k -> hold.SaveableStateProvider(k) { if (k == 0) ContainersPage(open) else SettingsPage(open) } }
+                FloatingNavigationBarItem(selection.selectedIndex == 0, { selection.select(0) }, containers, t(R.string.containers))
+                FloatingNavigationBarItem(selection.selectedIndex == 1, { selection.select(1) }, settings, t(R.string.settings)) } }
+        }) { innerPadding ->
+            Box(Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface)) {
+                // The shell's inner padding is applied and consumed once, at the pager boundary.
+                HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding), overscrollEffect = null) { k ->
+                    hold.SaveableStateProvider(k) { if (k == 0) ContainersPage(open) else SettingsPage(open) }
+                }
+            }
         }
     }
 
@@ -85,4 +110,61 @@ class Home : ComponentActivity() {
     /** Refused twice, Android asks no more and answers at once: then only its settings can change it. */
     override fun onRequestPermissionsResult(code: Int, p: Array<String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (p.isNotEmpty() && r.all { it != PackageManager.PERMISSION_GRANTED } && p.none { shouldShowRequestPermissionRationale(it) } && android.os.SystemClock.uptimeMillis() - asked < 400) Limits.details(this) }
     companion object { private var shared: Live? = null; fun live(c: android.content.Context) = shared ?: Live(c.applicationContext).also { shared = it }; private var started = false }
+}
+
+/** One selection owner for the floating bar and the pager: synchronous intent lock, unlocked from the settled current page. */
+@Stable
+private class ShellSelection(private val pagerState: PagerState, private val scope: CoroutineScope) {
+    var selectedIndex by mutableIntStateOf(pagerState.currentPage); private set
+    var isNavigating by mutableStateOf(false); private set
+
+    private var generation = 0
+    private var activeJob: CoroutineJob? = null
+
+    fun select(target: Int) {
+        if (target !in 0 until pagerState.pageCount) return
+        val token = ++generation
+        activeJob?.cancel()
+        selectedIndex = target
+        isNavigating = true
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                // Two peer pages: an ease-in-out of about 300 ms rather than a spring.
+                pagerState.animateScrollToPage(target, animationSpec = tween(300, easing = FastOutSlowInEasing))
+            } finally {
+                if (token == generation) {
+                    isNavigating = false
+                    selectedIndex = pagerState.currentPage
+                    activeJob = null
+                }
+            }
+        }
+        activeJob = job
+        job.start()
+    }
+
+    fun onUserSwipeTakeover() {
+        generation++
+        activeJob?.cancel()
+        activeJob = null
+        isNavigating = false
+        selectedIndex = pagerState.currentPage
+    }
+
+    fun syncFromCurrentPage(currentPage: Int) { if (!isNavigating) selectedIndex = currentPage }
+}
+
+@Composable private fun rememberShellSelection(pagerState: PagerState): ShellSelection {
+    val scope = rememberCoroutineScope()
+    val coordinator = remember(pagerState, scope) { ShellSelection(pagerState, scope) }
+    LaunchedEffect(pagerState, coordinator) {
+        snapshotFlow { pagerState.currentPage }.distinctUntilChanged().collect { coordinator.syncFromCurrentPage(it) }
+    }
+    LaunchedEffect(pagerState, coordinator) {
+        // A drag that starts while a programmatic snap is running takes over immediately.
+        pagerState.interactionSource.interactions.collect { interaction ->
+            if (interaction is DragInteraction.Start && coordinator.isNavigating) coordinator.onUserSwipeTakeover()
+        }
+    }
+    return coordinator
 }

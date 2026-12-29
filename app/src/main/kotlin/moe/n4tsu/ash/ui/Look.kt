@@ -21,8 +21,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -33,8 +33,37 @@ import androidx.compose.ui.unit.*
 import moe.n4tsu.ash.R
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.ArrowDown
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Copy
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Keyboard
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Menu
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Pause
+import top.yukonga.miuix.kmp.icon.symbol.Play
+import top.yukonga.miuix.kmp.icon.symbol.Power
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Save
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Share
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.icon.symbol.UploadCloud
 import top.yukonga.miuix.kmp.preference.*
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.*
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -65,7 +94,7 @@ object Type {
     val titleMedium: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.headline1
     val titleMediumEmphasized: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Medium)
     val titleSmall: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.subtitle
-    val titleSmallEmphasized: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.subtitle
+    val titleSmallEmphasized: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.subtitle.copy(fontWeight = FontWeight.Medium)
     val bodyLarge: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.body1
     val bodyLargeEmphasized: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Medium)
     val bodyMedium: TextStyle @Composable @ReadOnlyComposable get() = MiuixTheme.textStyles.body2
@@ -82,12 +111,55 @@ object Shape {
     val extraLarge: RoundedCornerShape get() = RoundedCornerShape(28.dp)
 }
 
+/** The single root theme of an activity. MonetSystem follows the wallpaper's dynamic colours and system light/dark live. */
 @Composable fun Theme(content: @Composable () -> Unit) {
-    // follows the wallpaper as the Material theme did before, in MIUIX's colours
     MiuixTheme(controller = remember { ThemeController(colorSchemeMode = ColorSchemeMode.MonetSystem) }, content = content)
 }
 
-@Composable fun Sign(id: Int, label: String? = null, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) = Icon(painterResource(id), label, modifier, tint)
+/** The MIUIX symbol for the common actions, or null when only the app's own drawable fits (devices, ports and brand marks). */
+private fun symbolFor(id: Int): VariableSymbol? = when (id) {
+    R.drawable.ic_arrow_back -> MiuixIcons.Symbol.Back
+    R.drawable.ic_close -> MiuixIcons.Symbol.Close1
+    R.drawable.ic_add -> MiuixIcons.Symbol.Add
+    R.drawable.ic_delete -> MiuixIcons.Symbol.Delete
+    R.drawable.ic_edit -> MiuixIcons.Symbol.Edit
+    R.drawable.ic_more_vert -> MiuixIcons.Symbol.More
+    R.drawable.ic_refresh -> MiuixIcons.Symbol.Refresh
+    R.drawable.ic_search -> MiuixIcons.Symbol.Search
+    R.drawable.ic_download -> MiuixIcons.Symbol.Download
+    R.drawable.ic_upload_file -> MiuixIcons.Symbol.UploadCloud
+    R.drawable.ic_save -> MiuixIcons.Symbol.Save
+    R.drawable.ic_content_copy -> MiuixIcons.Symbol.Copy
+    R.drawable.ic_share -> MiuixIcons.Symbol.Share
+    R.drawable.ic_play_arrow -> MiuixIcons.Symbol.Play
+    R.drawable.ic_pause -> MiuixIcons.Symbol.Pause
+    R.drawable.ic_check_circle -> MiuixIcons.Symbol.Ok
+    R.drawable.ic_settings -> MiuixIcons.Symbol.Settings
+    R.drawable.ic_menu -> MiuixIcons.Symbol.Menu
+    R.drawable.ic_expand_more -> MiuixIcons.Symbol.ExpandMore1
+    R.drawable.ic_arrow_upward -> MiuixIcons.Symbol.ArrowDown
+    R.drawable.ic_lock -> MiuixIcons.Symbol.Lock
+    R.drawable.ic_keyboard -> MiuixIcons.Symbol.Keyboard
+    R.drawable.ic_power_settings_new -> MiuixIcons.Symbol.Power
+    R.drawable.ic_schedule -> MiuixIcons.Symbol.Schedule
+    R.drawable.ic_tune -> MiuixIcons.Symbol.Tune
+    R.drawable.ic_info -> MiuixIcons.Symbol.Info
+    else -> null
+}
+
+@Composable fun Sign(id: Int, label: String? = null, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
+    val symbol = symbolFor(id)
+    if (symbol != null) {
+        val painter = rememberSymbolPainter(symbol)
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val m = when {
+            id == R.drawable.ic_arrow_back && rtl -> modifier.graphicsLayer { scaleX = -1f }
+            id == R.drawable.ic_arrow_upward -> modifier.rotate(180f)
+            else -> modifier
+        }
+        Icon(painter, label, m, tint)
+    } else Icon(painterResource(id), label, modifier, tint)
+}
 
 /** A filled button in the strong colour. */
 @Composable fun PrimaryButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) = Button(onClick, modifier, enabled, colors = ButtonDefaults.buttonColorsPrimary(), content = content)
@@ -96,7 +168,7 @@ object Shape {
 @Composable fun Chip(text: String, on: Boolean, onClick: () -> Unit) = Button(onClick, colors = if (on) ButtonDefaults.buttonColorsPrimary() else ButtonDefaults.buttonColors(), cornerRadius = 18.dp, minHeight = 36.dp, insideMargin = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(text, style = MiuixTheme.textStyles.footnote1) }
 
 /** A wide floating button with a name, over the pages. */
-@Composable fun BigFab(text: String, icon: Int, onClick: () -> Unit) = Surface(onClick, shape = RoundedCornerShape(50), color = MiuixTheme.colorScheme.primary, contentColor = MiuixTheme.colorScheme.onPrimary, shadowElevation = 4.dp) { Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Sign(icon, text, Modifier.size(24.dp)); Text(text, style = MiuixTheme.textStyles.button) } }
+@Composable fun BigFab(text: String, icon: Int, onClick: () -> Unit) = Surface(onClick, shape = RoundedCornerShape(50), color = MiuixTheme.colorScheme.primary, contentColor = MiuixTheme.colorScheme.onPrimary, shadowElevation = 4.dp) { Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Sign(icon, null, Modifier.size(24.dp)); Text(text, style = MiuixTheme.textStyles.button) } }
 
 /** A row or a set of rows inside one card, as MIUIX groups its lists; `first` and `last` round the corners at the ends of a lazy list. */
 @Composable fun Segment(first: Boolean, last: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(modifier.fillMaxWidth().squircleSurface(color = MiuixTheme.colorScheme.surfaceContainer, topStart = if (first) 16.dp else 0.dp, topEnd = if (first) 16.dp else 0.dp, bottomEnd = if (last) 16.dp else 0.dp, bottomStart = if (last) 16.dp else 0.dp), content = content)
@@ -128,17 +200,29 @@ object Shape {
 /** Names, versions and sizes without an Arabic letter stay as they are on a page that reads from right to left ("Pura 70 Pro+", not "+Pura 70 Pro"). */
 @Composable fun ltr(s: String): String = if (LocalLayoutDirection.current == LayoutDirection.Rtl) android.text.BidiFormatter.getInstance(true).unicodeWrap(s, android.text.TextDirectionHeuristics.ANYRTL_LTR) else s
 
-/** A page: a bar that folds, the way back, and the content below it. */
+/** A page: a bar that folds, the way back, and the content below it. Narrow large pages get the collapsible large title; wide pages keep the compact bar. */
 @Composable fun Page(title: String, back: (() -> Unit)?, subtitle: String? = null, large: Boolean = false, actions: @Composable RowScope.() -> Unit = {}, fab: @Composable () -> Unit = {}, bottom: @Composable () -> Unit = {}, snackbar: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit) {
     val scroll = MiuixScrollBehavior()
-    val nav: @Composable () -> Unit = { if (back != null) IconButton(back, Modifier.padding(horizontal = 4.dp)) { Sign(R.drawable.ic_arrow_back, t(R.string.back)) } }
-    Scaffold(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection), topBar = {
-        if (large) TopAppBar(title = ltr(title), subtitle = subtitle?.let { ltr(it) } ?: "", navigationIcon = nav, actions = actions, scrollBehavior = scroll)
-        else SmallTopAppBar(title = ltr(title), subtitle = subtitle?.let { ltr(it) } ?: "", navigationIcon = nav, actions = actions, scrollBehavior = scroll)
-    }, bottomBar = bottom, floatingActionButton = fab, snackbarHost = snackbar, containerColor = MiuixTheme.colorScheme.surface) { p -> content(p) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val nav: @Composable () -> Unit = {
+        if (back != null) IconButton(back, Modifier.padding(horizontal = 4.dp)) {
+            Icon(
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Back),
+                contentDescription = t(R.string.back),
+                modifier = Modifier.size(24.dp).graphicsLayer { if (rtl) scaleX = -1f },
+            )
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = !large || maxWidth >= 840.dp
+        Scaffold(Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection), topBar = {
+            if (compact) SmallTopAppBar(title = ltr(title), subtitle = subtitle?.let { ltr(it) } ?: "", navigationIcon = nav, actions = actions, scrollBehavior = scroll)
+            else TopAppBar(title = ltr(title), expandable = true, largeTitle = ltr(title), subtitle = subtitle?.let { ltr(it) } ?: "", navigationIcon = nav, actions = actions, scrollBehavior = scroll)
+        }, bottomBar = bottom, floatingActionButton = fab, snackbarHost = snackbar, containerColor = MiuixTheme.colorScheme.surface) { p -> content(p) }
+    }
 }
-/** The usual scrolling column of a page, not wider than reads well. */
-@Composable fun Column(p: PaddingValues, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) { Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(p).consumeWindowInsets(p).imePadding().padding(horizontal = 16.dp).padding(top = 8.dp), Arrangement.spacedBy(20.dp)) { content(); Spacer(Modifier.height(8.dp)) } }
+/** The usual scrolling column of a page, not wider than reads well. The 12.dp gutters around its cards are set here, once. */
+@Composable fun Column(p: PaddingValues, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) { Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(p).consumeWindowInsets(p).imePadding().padding(horizontal = 12.dp).padding(top = 8.dp), Arrangement.spacedBy(12.dp)) { content(); Spacer(Modifier.height(8.dp)) } }
 
 /** Pages with one question each: how far it is, the question, and at the foot the ways on. Step -1 is a page before the first, which does not count. */
 @Composable fun Steps(step: Int, count: Int, close: (() -> Unit)?, back: (() -> Unit)?, skip: (() -> Unit)? = null, next: @Composable RowScope.(Dp) -> Unit, content: @Composable (Int) -> Unit) {
@@ -155,7 +239,7 @@ object Shape {
     Row(verticalAlignment = Alignment.CenterVertically) { Art(icon, 64.dp); Spacer(Modifier.width(16.dp)); Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Text(title, style = Type.headlineSmallEmphasized); if (below.isNotEmpty()) Text(below, style = Type.bodyMedium, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) } }; Spacer(Modifier.height(4.dp)); content() } }
 
 class Rows { internal val l = ArrayList<@Composable () -> Unit>(); fun row(r: @Composable () -> Unit) { l += r } }
-/** A group of rows as one card under a small title, as MIUIX's lists are. */
+/** A group of rows as one card under a small title, as MIUIX's lists are. The title sits outside and right before the card. */
 // inline: what the rows read belongs to the page around them, so that a changed value makes them anew
 @Composable inline fun Group(title: String? = null, note: String? = null, rows: @Composable Rows.() -> Unit) { val r = Rows(); r.rows(); Joined(title, note, r) }
 @Composable fun Joined(title: String?, note: String?, r: Rows) { if (r.l.isEmpty()) return
@@ -170,7 +254,7 @@ fun Rows.tap(icon: Int?, title: String, below: String? = null, enabled: Boolean 
 /** An icon on a circle: the same everywhere. */
 @Composable fun Art(icon: Int, size: Dp = 44.dp, on: Boolean = false) { val s = MiuixTheme.colorScheme; Box(Modifier.size(size).background(if (on) s.primary else s.primaryContainer, CircleShape), Alignment.Center) { Sign(icon, null, Modifier.size(size * .5f), if (on) s.onPrimary else s.onPrimaryContainer) } }
 /** Something is going on: the one sign for it. */
-@Composable fun Busy(size: Dp = 24.dp, colour: Color = MiuixTheme.colorScheme.primary) = CircularProgressIndicator(Modifier.size(size), null, ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = colour, backgroundColor = colour.copy(alpha = .2f)), (size / 9).coerceAtLeast(2.dp), size)
+@Composable fun Busy(size: Dp = 24.dp, colour: Color = MiuixTheme.colorScheme.primary) = InfiniteProgressIndicator(color = colour, size = size, strokeWidth = (size / 12).coerceAtLeast(2.dp), orbitingDotSize = (size / 12).coerceAtLeast(2.dp))
 /** A row that leads to a page. */
 fun Rows.page(icon: Int, title: String, below: String, onClick: () -> Unit) = row { ArrowPreference(title = ltr(title), summary = ltr(below), startAction = { Art(icon) }, onClick = onClick) }
 /** One of several, each with a line about it. */
@@ -178,7 +262,7 @@ fun Rows.pick(icon: Int, title: String, below: String, on: Boolean, enabled: Boo
 /** Something to read that is longer than a value. */
 fun Rows.line(icon: Int?, title: String, below: String?) = row { BasicComponent(title = ltr(title), summary = below?.let { ltr(it) }, startAction = icon?.let { { Sign(it, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) } }) }
 /** A long value stands under its title: beside it, it would leave the title one letter of width. */
-fun Rows.info(icon: Int?, title: String, value: String) = row { val long = value.sumOf { (if (it.code > 0x2e80) 2 else 1).toInt() } > 24
+fun Rows.info(icon: Int?, title: String, value: String) = row { val long = value.sumOf { if (it.code > 0x2e80) 2 else 1 } > 24
     BasicComponent(title = title, summary = if (long) ltr(value) else null, startAction = icon?.let { { Sign(it, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) } },
         endActions = if (long) null else { { Text(ltr(value), style = Type.bodyMedium, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, textAlign = TextAlign.End) } }) }
 fun Rows.switch(icon: Int?, title: String, below: String? = null, on: Boolean, enabled: Boolean = true, set: (Boolean) -> Unit) = row {
@@ -210,19 +294,23 @@ fun Rows.edit(icon: Int?, title: String, value: String, hint: String = "", numbe
     }
 }
 
+/** A single-input dialog. The caller keeps it composed while open (closing in `close`/`done` only from `onDismissFinished`), so the draft starts from `value` each time it opens. */
 @Composable fun Ask(title: String, value: String, hint: String = "", number: Boolean = false, check: (String) -> String? = { null }, close: () -> Unit, done: (String) -> Unit) {
-    var v by remember { mutableStateOf(value) }; var show by remember { mutableStateOf(true) }; var pending by remember { mutableStateOf<String?>(null) }; val wrong = check(v); val f = remember { FocusRequester() }; LaunchedEffect(Unit) { kotlinx.coroutines.delay(150); try { f.requestFocus() } catch (_: Exception) { } }
-    WindowDialog(show = show, title = title, onDismissRequest = { show = false }, onDismissFinished = { pending?.let(done) ?: close() }) {
+    var v by remember { mutableStateOf(value) }; var show by remember { mutableStateOf(true) }; var pending by remember { mutableStateOf<String?>(null) }; val wrong = check(v)
+    val focus = remember { FocusRequester() }; val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(focus) { try { focus.requestFocus() } catch (_: Exception) { }; keyboard?.show() }
+    val submit = { if (pending == null && wrong == null) { pending = v.trim(); show = false } }
+    WindowDialog(show = show, title = title, onDismissRequest = { if (pending == null) show = false }, onDismissFinished = { pending?.let(done) ?: close() }) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Field(value = v, onChange = { v = it }, label = hint.ifEmpty { title }, error = wrong, singleLine = true, focus = f, keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Text, imeAction = ImeAction.Done), onDone = { if (wrong == null) { pending = v.trim(); show = false } })
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { TextButton(text = t(R.string.cancel), onClick = { show = false }, modifier = Modifier.weight(1f)); TextButton(text = "OK", onClick = { pending = v.trim(); show = false }, enabled = wrong == null, colors = ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) }
+            Field(value = v, onChange = { v = it }, label = hint.ifEmpty { title }, error = wrong, singleLine = true, focus = focus, keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Text, imeAction = ImeAction.Done), onDone = { submit() })
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { TextButton(text = t(R.string.cancel), onClick = { if (pending == null) show = false }, modifier = Modifier.weight(1f)); TextButton(text = "OK", onClick = submit, enabled = wrong == null && pending == null, colors = ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) }
         }
     }
 }
 @Composable fun Sure(title: String, text: String, yes: String, danger: Boolean = false, close: () -> Unit, done: () -> Unit) {
     var show by remember { mutableStateOf(true) }; var go by remember { mutableStateOf(false) }
-    WindowDialog(show = show, title = title, summary = text, onDismissRequest = { show = false }, onDismissFinished = { if (go) { close(); done() } else close() }) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { TextButton(text = t(R.string.cancel), onClick = { show = false }, modifier = Modifier.weight(1f)); TextButton(text = yes, onClick = { go = true; show = false }, colors = if (danger) ButtonDefaults.textButtonColors(color = MiuixTheme.colorScheme.error, textColor = MiuixTheme.colorScheme.onError) else ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) }
+    WindowDialog(show = show, title = title, summary = text, onDismissRequest = { if (!go) show = false }, onDismissFinished = { if (go) { close(); done() } else close() }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { TextButton(text = t(R.string.cancel), onClick = { if (!go) show = false }, modifier = Modifier.weight(1f)); TextButton(text = yes, onClick = { if (!go) { go = true; show = false } }, colors = if (danger) ButtonDefaults.textButtonColors(color = MiuixTheme.colorScheme.error, textColor = MiuixTheme.colorScheme.onError) else ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f)) }
     }
 }
 
