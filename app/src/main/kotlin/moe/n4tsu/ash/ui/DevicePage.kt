@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.n4tsu.ash.*
@@ -79,6 +80,6 @@ import kotlinx.coroutines.*
             Group { if (m.chip > 0) info(R.drawable.ic_thermostat, t(R.string.soc_temperature), "${m.chip.toInt()} ℃"); info(R.drawable.ic_thermostat, t(R.string.battery_temperature), "${"%.1f".format(m.heat)} ℃"); info(R.drawable.ic_bolt, t(R.string.power_android_included), if (m.fed) t(R.string.not_measurable_while_plugged_in) else if (m.watts > 0) "${"%.1f".format(m.watts)} W" else "…"); info(R.drawable.ic_memory, t(R.string.memory_left_for_android), Meter.size(m.free)); info(R.drawable.ic_apps, t(R.string.programs), "${m.programs}") } }
     } } }
 @Composable private fun Curve(title: String, now: String, v: List<Float>, least: Float, colour: Color) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MiuixTheme.colorScheme.surfaceContainer, contentColor = MiuixTheme.colorScheme.onSurfaceContainer) { Column(Modifier.padding(20.dp)) {
-    Row(verticalAlignment = Alignment.Bottom) { Text(title, Modifier.weight(1f), style = Type.titleSmall, color = MiuixTheme.colorScheme.onSurfaceVariantSummary); Text(now, style = Type.headlineSmallEmphasized) }
+    Row(verticalAlignment = Alignment.Bottom) { Text(title, Modifier.weight(1f), style = MiuixTheme.textStyles.subtitle, color = MiuixTheme.colorScheme.onSurfaceVariantSummary); Text(now, style = MiuixTheme.textStyles.title2.copy(fontWeight = FontWeight.Medium)) }
     val grid = MiuixTheme.colorScheme.dividerLine; Canvas(Modifier.padding(top = 12.dp).fillMaxWidth().height(72.dp)) { val most = maxOf(least, (v.maxOrNull() ?: 0f) * 1.1f); val n = 89; for (k in 0..2) drawLine(grid, Offset(0f, size.height * k / 2), Offset(size.width, size.height * k / 2), 1f); if (v.size > 1) { val line = Path(); v.forEachIndexed { i, x -> val px = size.width * (n - (v.size - 1 - i)) / n; val py = size.height * (1 - x / most); if (i == 0) line.moveTo(px, py) else line.lineTo(px, py) }
         val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(size.width * (n - v.size + 1) / n, size.height); close() }; drawPath(area, colour.copy(alpha = .16f)); drawPath(line, colour, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)) } } } }

@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.*
@@ -57,7 +58,7 @@ import java.io.IOException
         OverlayIconDropdownMenu(entry = DropdownEntry(items), content = { Sign(R.drawable.ic_more_vert, t(R.string.more)) }) }, snackbar = { SnackbarHost(bar) }) { p ->
         Column(Modifier.fillMaxSize().padding(top = p.calculateTopPadding()).imePadding().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             val note = if (shared) t(R.string.shared_with_another_container_saving, d.name) else if (users > 0 && !path.startsWith("data/")) LocalLive.current.say.count(R.plurals.other_containers_use_the_system, users, d.name) else null
-            if (note != null) Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = MiuixTheme.colorScheme.secondaryContainer, contentColor = MiuixTheme.colorScheme.onSecondaryContainer) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp)) { Sign(R.drawable.ic_info); Text(note, style = Type.bodyMedium) } }
+            if (note != null) Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MiuixTheme.colorScheme.secondaryContainer, contentColor = MiuixTheme.colorScheme.onSecondaryContainer) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp)) { Sign(R.drawable.ic_info); Text(note, style = MiuixTheme.textStyles.body2) } }
             if (was == null) Busy(36.dp) else if (loaded == null) Nothing(R.drawable.ic_draft, t(R.string.not_a_text_to_edit), was?.exceptionOrNull()?.message ?: t(R.string.it_can_be_taken_out))
             else { val s = MiuixTheme.colorScheme; val mono = MiuixTheme.textStyles.body2.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp, color = s.onSurfaceContainer)
                 TextField(state = field, modifier = Modifier.weight(1f).fillMaxWidth(), colors = TextFieldDefaults.textFieldColors(backgroundColor = s.surfaceContainer, labelColor = s.onSurfaceContainer, borderColor = s.primary), cornerRadius = 28.dp, textStyle = mono) }

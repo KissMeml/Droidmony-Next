@@ -12,9 +12,14 @@ import top.yukonga.miuix.kmp.theme.*
 import android.Manifest
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.unit.*
 import moe.n4tsu.ash.*
@@ -29,7 +34,7 @@ import java.io.File
     if (ask == "serial") Sure(t(R.string.new_serial_number), t(R.string.harmonyos_makes_its_device_number), t(R.string.make_a_new_one), true, { ask = null }) { set(Identity.SERIAL, Identity.serial()) }
     if (ask == "imei") Sure(t(R.string.new_imei), t(R.string.both_imei_are_replaced), t(R.string.make_a_new_one), true, { ask = null }) { set(Identity.IMEI, Identity.serial()) }
     Page(t(R.string.system_device), back, d.name) { p -> Zones(zones, s[Settings.ZONE], { zones = false }) { zones = false; set(Settings.ZONE, it) }; Column(p) {
-        if (l.on(d.id)) Surface(Modifier.fillMaxWidth(), shape = Shape.large, color = MiuixTheme.colorScheme.secondaryContainer, contentColor = MiuixTheme.colorScheme.onSecondaryContainer) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp)) { Sign(R.drawable.ic_info); Text(t(R.string.harmonyos_is_running_identity_display), style = Type.bodyMedium) } }
+        if (l.on(d.id)) Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MiuixTheme.colorScheme.secondaryContainer, contentColor = MiuixTheme.colorScheme.onSecondaryContainer) { Row(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp)) { Sign(R.drawable.ic_info); Text(t(R.string.harmonyos_is_running_identity_display), style = MiuixTheme.textStyles.body2) } }
         Group(t(R.string.identity), t(R.string.empty_as_in_the_firmware)) {
             for (f in Identity.fields) if (f.key != Identity.SERIAL) edit(when (f.key) { "device.name" -> R.drawable.ic_sell; "device.model" -> R.drawable.ic_phone_android; "device.hardware" -> R.drawable.ic_memory; else -> R.drawable.ic_badge }, l.t(f.text), s[f.key], Identity.original(original, f.key), check = { if (Identity.wrong(f.key, it.trim())) l.t(R.string.not_possible_here) else null }) { set(f.key, it) }
             val f = Identity.field(Identity.SERIAL)!!; edit(R.drawable.ic_key, l.t(f.text), s[f.key], "", check = { if (it.isBlank() || Identity.wrong(f.key, it.trim())) l.t(R.string.n_6_to_32_capitals_and) else null }) { set(f.key, it) }
@@ -51,7 +56,7 @@ import java.io.File
         Group(t(R.string.devices)) {
             switch(R.drawable.ic_camera, t(R.string.camera), null, s.on(Settings.CAMERA)) { set(Settings.CAMERA, if (it) "1" else "0"); if (it) home?.ask(Manifest.permission.CAMERA) }
             if (s.on(Settings.CAMERA)) { choice(R.drawable.ic_palette, t(R.string.colours), Look.all.map { it.id to l.t(it.text) }, s[Settings.LOOK]) { set(Settings.LOOK, it) }
-                row { var v by remember { mutableFloatStateOf(s.number(Settings.STRENGTH, 100).toFloat()) }; BasicComponent(title = t(R.string.strength), startAction = { Sign(R.drawable.ic_contrast, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, endActions = { Text("${v.toInt()}%", style = Type.bodyMedium, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, bottomAction = { Slider(v, { v = it }, onValueChangeFinished = { set(Settings.STRENGTH, "${v.toInt()}") }, valueRange = 0f..100f) }) } }
+                row { var v by remember { mutableFloatStateOf(s.number(Settings.STRENGTH, 100).toFloat()) }; BasicComponent(title = t(R.string.strength), startAction = { Sign(R.drawable.ic_contrast, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, endActions = { Text("${v.toInt()}%", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary) }, bottomAction = { Slider(v, { v = it }, onValueChangeFinished = { set(Settings.STRENGTH, "${v.toInt()}") }, valueRange = 0f..100f) }) } }
             switch(R.drawable.ic_mic, t(R.string.microphone), null, s.on(Settings.MIC)) { set(Settings.MIC, if (it) "1" else "0"); if (it) home?.ask(Manifest.permission.RECORD_AUDIO) }
             switch(R.drawable.ic_volume_up, t(R.string.volume_keys_for_harmonyos), t(R.string.its_volume_is_its_own), s.on(Settings.VOLUME), set = yes(Settings.VOLUME)) }
         Group(t(R.string.time_system)) { tap(R.drawable.ic_schedule, t(R.string.time_zone), s[Settings.ZONE].ifEmpty { t(R.string.as_androids_system, java.util.TimeZone.getDefault().id) }) { zones = true } }
@@ -80,6 +85,27 @@ import java.io.File
         }
     } } }
 
+/** A single-line parameter field kept in step with a String draft; `error` is shown under it. */
+@Composable private fun ParamField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, label: String, readOnly: Boolean = false, error: String? = null, focus: FocusRequester? = null) {
+    val state = rememberTextFieldState(value); val cur = rememberUpdatedState(onChange); val curValue = rememberUpdatedState(value)
+    LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect { if (it != curValue.value) cur.value(it) } }
+    LaunchedEffect(value) { if (value != state.text.toString()) state.setTextAndPlaceCursorAtEnd(value) }
+    val s = MiuixTheme.colorScheme
+    Column(modifier) {
+        TextField(
+            state = state,
+            modifier = Modifier.fillMaxWidth().let { m -> if (focus != null) m.focusRequester(focus) else m },
+            colors = TextFieldDefaults.textFieldColors(backgroundColor = s.secondaryContainer, labelColor = if (error != null) s.error else s.onSecondaryContainer, borderColor = if (error != null) s.error else s.primary),
+            label = label,
+            useLabelAsPlaceholder = label.isNotEmpty(),
+            readOnly = readOnly,
+            textStyle = MiuixTheme.textStyles.main,
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
+        if (error != null) Text(error, Modifier.padding(start = 16.dp, top = 4.dp), color = s.error, style = MiuixTheme.textStyles.footnote1)
+    }
+}
+
 @Composable fun ParametersPage(d: Device, back: () -> Unit) { val l = LocalLive.current; val c = LocalContext.current; val scope = rememberCoroutineScope(); val up = l.answers(d.id); val file = Store.parameters(c, d.id); var mine by remember { mutableStateOf(Params.parse(Store.read(file))) }; var all by remember { mutableStateOf<List<Pair<String, String>>?>(null) }; var find by remember { mutableStateOf("") }; var findOpen by remember { mutableStateOf(false) }; val bar = remember { SnackbarHostState() }
     // one session per opening of the editor; the draft stays in place through the closing animation and is set anew next time
     var editing by remember { mutableStateOf<Pair<String, String>?>(null) }; var editShow by remember { mutableStateOf(false) }; var editSession by remember { mutableIntStateOf(0) }; var editClosing by remember { mutableIntStateOf(-1) }; var pending by remember { mutableStateOf(false) }
@@ -98,8 +124,8 @@ import java.io.File
             onDismissFinished = { if (!editShow && editClosing == editSession) { editing = null; pending = false; editClosing = -1 } },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Field(value = keyDraft, onChange = { keyDraft = it }, modifier = Modifier.fillMaxWidth(), label = t(R.string.name), singleLine = true, readOnly = editKeyLocked, error = if (keyWrong) t(R.string.not_possible_here) else null, focus = if (editKeyLocked) null else focus)
-                Field(value = valueDraft, onChange = { valueDraft = it }, modifier = Modifier.fillMaxWidth(), label = t(R.string.value), singleLine = true, error = if (valueWrong) t(R.string.not_possible_here) else null, focus = if (editKeyLocked) focus else null)
+                ParamField(value = keyDraft, onChange = { keyDraft = it }, modifier = Modifier.fillMaxWidth(), label = t(R.string.name), readOnly = editKeyLocked, error = if (keyWrong) t(R.string.not_possible_here) else null, focus = if (editKeyLocked) null else focus)
+                ParamField(value = valueDraft, onChange = { valueDraft = it }, modifier = Modifier.fillMaxWidth(), label = t(R.string.value), error = if (valueWrong) t(R.string.not_possible_here) else null, focus = if (editKeyLocked) focus else null)
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     TextButton(text = t(R.string.cancel), onClick = { if (editShow) { editShow = false; editClosing = editSession } }, modifier = Modifier.weight(1f))
                     TextButton(text = "OK", onClick = { if (editShow && !pending && ok) { pending = true; put(keyDraft.trim(), valueDraft.trim()); editShow = false; editClosing = editSession } }, enabled = ok && !pending, colors = ButtonDefaults.textButtonColorsPrimary(), modifier = Modifier.weight(1f))
